@@ -1,8 +1,8 @@
 {
   "suite": "BnnBot-Suite",
   "title": "BnnBot 套组",
-  "version": "2.4.0",
-  "updated": "2026-11-27",
+  "version": "2.5.0",
+  "updated": "2026-11-29",
   "description": "QQ 机器人「人格 + 记忆 + 玩法」的部署总入口",
   "license": "MIT",
   "entrypoints": {
@@ -100,7 +100,7 @@
       "required": false,
       "repo": "https://github.com/Bnnforce/dsh-qqbot-bnn-custom",
       "license": "MIT",
-      "verified": "2.4.0",
+      "verified": "2.5.0",
       "install": {
         "kind": "copy",
         "to": "{DATA_ROOT}/extension-packs/bnn-custom"
@@ -130,7 +130,7 @@
       "defaultInstall": false,
       "repo": "https://github.com/Bnnforce/dsh-bnnrealme",
       "license": "MIT",
-      "verified": "0.3.1",
+      "verified": "0.3.2",
       "install": {
         "kind": "link",
         "cmd": "pnpm add \"link:{SRC_DIR}/dsh-bnnrealme\"",
@@ -143,7 +143,8 @@
         "每天自检（全量检查 + preflight + 发版检查）",
         "上游 qqbot 插件 patch 级自动升级（minor/major 只报告）",
         "改坏了自己重启并恢复",
-        "每天写日报"
+        "每天写日报",
+        "★ 新增：DSH 设置面板（配置 + 状态实时查看）"
       ],
       "notCapable": [
         "不自动升级 DSH 运行时（宿主本体，需人工处理）",
@@ -187,7 +188,8 @@
         "uninstall": "pnpm remove dsh-bnnrealme && pkill -f guard.sh"
       },
       "independence": "核心功能（自我系统、群聊理解）在 bnnbotbox 和 bnn-custom 里，不装 bnnrealme 完全不影响",
-      "doc": "INSTALL.md 附录 E"
+      "doc": "INSTALL.md 附录 E",
+      "note": "0.3.2 起带完整 UI：设置 → BnnBot 自治调度器"
     }
   ],
   "paths": {
