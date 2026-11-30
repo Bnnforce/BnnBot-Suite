@@ -206,7 +206,7 @@ pnpm add @zaofan/dsh-qqbot@1.13.27
 
 ```bash
 node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"
-# 期望输出：1.13.29
+# 期望输出：1.13.39
 ```
 
 装成了别的版本怎么办（pnpm 按老范围解了）：
@@ -498,7 +498,7 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | DSH | `0.2.2-rc.3` |
 | Node.js | `24.18.0`（要求 ≥ 24.9.0） |
 | pnpm | `10.12.1`（要求 ≥ 9） |
-| `@zaofan/dsh-qqbot` | `1.13.29` |
+| `@zaofan/dsh-qqbot` | `1.13.39` |
 | `dsh-bnnbotbox` | `3.6.1` |
 | `dsh-qqbot-bnn-custom` | `1.4.0` |
 

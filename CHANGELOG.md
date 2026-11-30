@@ -4,6 +4,14 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [2.5.1] - 2026-11-30
+
+### 适配上游 @zaofan/dsh-qqbot 1.13.39
+
+- 套组钉死版本 1.13.29 → 1.13.39（install.sh / manifest.json / 文档同步）
+- 扩展包 bnn-custom 2.5.0 → 2.5.1
+- install.sh / verify.sh 的 6 项上游修复校验保持不变
+
 ## [1.3.0] - 2026-11-26
 
 ### 新增
