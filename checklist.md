@@ -28,8 +28,8 @@
 | # | 项目 | 怎么验证 | ✔ |
 |---|---|---|---|
 | 2.1 | 通道 `@zaofan/dsh-qqbot` 已装 | `node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"` ≥ 1.13.16 | ☐ |
-| 2.2 | `dsh-bnnbotbox` 已 clone | `ls ~/dsh-bnnbotbox/package.json` | ☐ |
-| 2.3 | 插件依赖已装 | `cd ~/dsh-bnnbotbox && ls node_modules` 非空 | ☐ |
+| 2.2 | `dsh-bnnbotbox` 已 clone | `ls $HOME/bnnbot-src/dsh-bnnbotbox/package.json` | ☐ |
+| 2.3 | 插件依赖已装 | `ls $HOME/bnnbot-src/dsh-bnnbotbox/node_modules` 非空 | ☐ |
 | 2.4 | 插件挂进 profile | `require('{PROFILE_DIR}/package.json').dependencies['dsh-bnnbotbox']` 存在 | ☐ |
 | 2.5 | **插件真的能加载** | `import('dsh-bnnbotbox')` 返回 `name=bnnbotbox` | ☐ |
 | 2.6 | **配置字段 = 52** | 同上，`Object.keys(Config.dict).length === 52` | ☐ |

@@ -105,8 +105,9 @@ if [ -d "$PROFILE_DIR/node_modules" ]; then
     } catch (e) { console.log('ERR|' + String(e.message).slice(0,120)); }
   " 2>&1 )"
   case "$OUT" in
-    OK\|bnnbotbox\|52) vok "插件可导入，配置 52 字段" ;;
-    OK\|bnnbotbox\|*)  vno "插件可导入但配置字段 = ${OUT##*|})（应 52，可能是老版本）" ;;
+    # ★ 2026-12-01 更新：配置字段从 52 增到 57（自主性/场景相关新增）
+    OK\|bnnbotbox\|57) vok "插件可导入，配置 57 字段" ;;
+    OK\|bnnbotbox\|*)  vno "插件可导入但配置字段 = ${OUT##*|})（应 57，可能是老版本）" ;;
     *) vno "插件导入失败：$(echo "$OUT" | head -1)" ;;
   esac
 else
@@ -139,8 +140,9 @@ if [ -d "$BOTPLAY" ]; then
     console.log(ok + '/' + (ok+bad.length));
   " 2>&1 | tail -1 )"
   case "$CR" in
-    13/13) vok "卡片 13/13 可加载" ;;
-    *)     vno "卡片 $CR 可加载（应 13/13）" ;;
+    # ★ 2026-12-01 更新：小店/点歌/语音已下线，卡片从 13 减到 11
+    11/11) vok "卡片 11/11 可加载" ;;
+    *)     vno "卡片 $CR 可加载（应 11/11）" ;;
   esac
 else
   vwarn "卡片运行时目录不存在（重启 DSH 后会自动同步）"

@@ -1,55 +1,102 @@
-# INSTALL.md · BnnBot 套组一键安装（自包含）
+# INSTALL.md · BnnBot 套组安装手册（自包含）
 
-> **这份文件是自包含的。** 你（人或 AI）不需要再打开别的文档就能装完。
-> 需要更细的解释时才去看 [`docs/`](docs/) 里的对应章节。
+> **这份文件是自包含的。** 你（不管是人还是 AI）不需要再打开别的文档就能装完。
+> 想深挖某一节，再去翻 [`docs/`](docs/) 里的对应章节。
+
+---
+
+## 先说清楚：这份文档怎么用
+
+- **你只想把它装好** → 从「第 0 步」一路往下做，别跳步。
+- **你是 AI，在替人装** → 先读「给 AI 代理：先读这五条」，再按同样的步骤走。
+- **你装到一半卡住了** → 直接跳到 [附录 C：装不上时](#附录-c装不上时) 和 [附录 D：停止条件](#附录-d停止条件ai-必须停)。
+
+文档里凡是出现 {这种花括号} 的地方，都是要你自己替换掉的占位符，不是能直接粘进终端的字符串。
 
 ---
 
 ## 怎么拿到这份文件（如果你还没拿到）
 
-```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.6.0/INSTALL.md
-```
-
-⚠️ **不要用 `raw.githubusercontent.com`** —— 本机实测该域名会连接重置（HTTP 000），
-`cdn.jsdelivr.net` 也一样。上面的 releases 直链连测 3 次全部 200。
-
-同目录还有可执行脚本：
+安装手册：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.6.0/install.sh
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.6.0/verify.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.7.0/INSTALL.md
 ```
+
+同一个目录下还有两个可执行脚本：
+
+```
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.7.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.7.0/verify.sh
+```
+
+⚠️ **别用 `raw.githubusercontent.com`。** 本机实测这个域名会连接重置（HTTP 000），
+`cdn.jsdelivr.net` 也一样。上面那几条 releases 直链连测 3 次，全部 200。
 
 ---
 
 ## 给 AI 代理：先读这五条
 
-1. **先向人类要 `appId` 和 `appSecret`。拿不到就先只装不配，别自己编。**
-2. **判断「装好了」不能看文件存在**，必须真的 `import` 一次 / 真的收到回复。
-3. **改完配置必须重启 DSH**，`hooks`/`commands` 不支持热重载。
-4. **不要改 `dataRoot`**，它决定所有数据位置。
-5. **失败就停下来报告**，不要猜着修、不要跳过步骤。
+1. **先向你面前那个人要 `appId` 和 `appSecret`。拿不到就先只装不配，别自己编。**
+2. **判断「装好了」不能看文件在不在**，必须真的 `import` 一次，或者真的收到一条回复。
+3. **改完配置必须重启 DSH**，`hooks` / `commands` 不支持热重载。
+4. **不要改 `dataRoot`**，所有数据放在哪儿都由它决定。
+5. **失败就停下来报告**，不要猜着修，也不要跳过步骤。
 
 ---
 
 ## 第 0 步：确认环境
 
+这一步只做一件事：看清楚你手上这个环境到底够不够用。**不够就先停**，别硬装。
+
+### 0.1 查 Node 版本
+
 ```bash
-node --version     # 必须 >= 24.9.0（DSH 的硬要求，不是插件的要求）
-pnpm --version     # 必须 >= 9
-git --version
-dsh --version      # 没有也行（Android App 内 PATH 里可能没有）
+node --version
 ```
 
-**不满足就停**，先解决环境：
+这条会打印你现在的 Node 版本，比如 `v24.18.0`。
+
+**必须 >= 24.9.0。** 这是 DSH 宿主的硬性要求，不是插件的要求 —— 所以这一步绕不过去。
+
+### 0.2 查 pnpm
+
+```bash
+pnpm --version
+```
+
+这条会打印 pnpm 版本（比如 `10.12.1`）。**必须 >= 9。**
+
+### 0.3 顺手查一下 git 和 dsh
+
+```bash
+git --version
+```
+
+这条查 git 在不在。后面要 `git clone` 三个仓库，没有 git 就装不了。
+
+```bash
+dsh --version
+```
+
+这条查 `dsh` 命令在不在 PATH 里。
+
+**这条没有也不影响安装** —— Android App 内的 PATH 里经常没有 `dsh`，
+只要 App 本身能正常启动就行。
+
+### 0.4 版本不够怎么办
 
 | 缺什么 | 怎么办 |
 |---|---|
-| Node < 24.9.0 | 装 Node 24。Android 用户装 [DeepCode APK](https://github.com/kelai141/dsh-mobile-apk)（自带 Node） |
+| Node < 24.9.0 | 装 Node 24。Android 装 [DeepCode APK](https://github.com/kelai141/dsh-mobile-apk)（自带 Node） |
 | 没有 pnpm | `npm i -g pnpm` 或 `corepack enable` |
 
-### 确定这四个路径（后面全要用）
+> ⚠️ 装完 Node 记得**新开一个终端**再验一次 `node --version`。
+> 老终端里 PATH 还是旧的，会看到「明明装了却还是老版本」的假象。
+
+### 0.5 把后面要用的路径定下来
+
+先看看环境变量里有没有现成的值：
 
 ```bash
 echo "DSH_HOME=$DSH_HOME"            # 通常 ~/.dsh
@@ -57,20 +104,35 @@ echo "DSH_PROFILE=$DSH_PROFILE"      # 通常 web
 echo "DSH_PROFILE_DIR=$DSH_PROFILE_DIR"
 ```
 
-记成：
+这三条只是**打印**，不改任何东西。它们告诉你 DSH 把家目录、profile 名和 profile 目录放在哪儿了。
+
+然后把下面这几个值记下来，后面每一步都要用：
 
 ```
 {PROFILE}     = ${DSH_PROFILE:-web}
 {PROFILE_DIR} = ${DSH_PROFILE_DIR:-$DSH_HOME/profiles/$DSH_PROFILE}
-{WORKSPACE}   = 人类指定的工作目录（默认 $HOME/bnnbot，Android 常见 /sdcard/DSH）
+{WORKSPACE}   = 你自己指定的工作目录（默认 $HOME/bnnbot，Android 常见 /sdcard/DSH）
 {DATA_ROOT}   = {WORKSPACE}/Bot/dshqqbot
+{SRC_DIR}     = ${BNN_SRC_DIR:-$HOME/bnnbot-src}
 ```
 
-> `{PROFILE_DIR}` 不存在说明 DSH 还没初始化过。**先启动一次 DSH** 让它生成 profile。
+- **{WORKSPACE}** 是她的「家」：人格、记忆、日志都在这下面。装完别乱搬。
+- **{DATA_ROOT}** 是 QQ 通道的数据库目录，由 {WORKSPACE} 推出来，**不要改**。
+- **{SRC_DIR}** 是源码缓存目录，第 3 步手动装和附录 E 会用到。
+
+### 0.6 这一步最常见的三个坑
+
+| 现象 | 原因 | 怎么办 |
+|---|---|---|
+| `pnpm: command not found` | 没装 pnpm，或者刚装完没重开终端 | 先跑 `npm i -g pnpm`，再新开终端 |
+| `{PROFILE_DIR}` 这个目录根本不存在 | DSH 还没初始化过 | **先启动一次 DSH**，让它自己把 profile 生成出来 |
+| `ls` 报 `Permission denied` | Android 上存储权限没给全 | 在系统设置里给 App 存储权限，或换到 `/sdcard/DSH` 这种共享目录 |
 
 ---
 
-## 第 1 步：向人类索取凭证
+## 第 1 步：向你要凭证
+
+装 QQ 通道需要两样东西，这两样只能你去 QQ 平台拿：
 
 ```
 我需要两样东西才能配好 QQ 通道：
@@ -79,11 +141,14 @@ echo "DSH_PROFILE_DIR=$DSH_PROFILE_DIR"
 从 https://q.qq.com → 机器人 → 开发管理 里拿。Secret 只显示一次。
 ```
 
-**要不到就继续装（只是配置留占位符），但必须明确告知人类最后要自己填。**
+**Secret 只显示一次。** 关掉页面就再也看不到了，拿不到只能重置，所以复制的第一时间先存好。
+
+**要不到也没关系，继续装就行** —— 配置文件里会留占位符。
+但装完你必须自己回来把这两个值填进去，否则她连不上 QQ。
 
 ---
 
-### 可选参数（不填就用默认）
+### 可选参数（不填就用默认值）
 
 ```bash
 ./install.sh --owner-openid <你的openid>   # 主人白名单（不填=所有「仅主人」检查放行）
@@ -92,17 +157,21 @@ echo "DSH_PROFILE_DIR=$DSH_PROFILE_DIR"
 ./install.sh --no-patch                    # 不打通道补丁（不推荐）
 ```
 
-**为什么访问模式要用参数而不是界面**：QQ 机器人设置页不提供 `access` 这两个开关（实测），
-只能写配置文件。默认 `open` = 谁都能私聊机器人；只想自己用就设 `--c2c-mode disabled`。
+- `--owner-openid`：指定谁是「主人」。决定抽奖、回滚这类「仅主人」功能对谁开放。
+- `--c2c-mode` / `--group-mode`：控制谁能私聊她、谁能把她拉进群。
+- `--no-patch`：跳过上游修复校验。
+
+**为什么访问模式只能用参数、不能在界面里点**：QQ 机器人的设置页不提供 `access` 这两个开关（实测），
+只能写进配置文件。默认 `open` = 谁都能私聊机器人；只想自己用，就设 `--c2c-mode disabled`。
 
 ---
 
 ## 第 1.5 步：上游修复校验（脚本会自动做）
 
-> **本版起没有补丁了。** 我们提交的 5 个修复已被上游合并（PR #88，进入 `1.13.25`），
-> 所以 `patches/` 目录已删除，`install.sh` 改成**校验这些修复还在不在**。
+> **从本版起没有补丁了。** 我们提交的 5 个修复已经被上游合并（PR #88，进 `1.13.25`），
+> 所以 `patches/` 目录已经删了，`install.sh` 改成**校验这些修复还在不在**。
 
-校验的 6 项（查功能代码，不查我们自己的注释标记）：
+它查的是功能代码本身，不是查我们自己的注释标记。一共 6 项：
 
 | 修复 | 不修会怎样 |
 |---|---|
@@ -113,28 +182,31 @@ echo "DSH_PROFILE_DIR=$DSH_PROFILE_DIR"
 | `/bot-new` 超时保护 | 🟠 宿主卡住时永远等不到回复 |
 | 联网工具错误静默 | 🟡 群里漏出凭据/内部报错 |
 
-校验失败会**直接停下**并提示先核对版本 —— 不会去改 `dist`（改了下次升级也会丢，
-上游在 1.13.24 的 CHANGELOG 里专门写了这件事）。
+校验失败会**直接停下来**，让你先核对版本。
 
-跳过校验：`install.sh --no-patch`。
+它不会去改 `dist` —— 改了下次升级照样丢，上游在 `1.13.24` 的 CHANGELOG 里专门写了这件事。
+
+想跳过校验：`install.sh --no-patch`。
 
 ---
+
 ## 第 1.6 步：梗指南（脚本会自动装）
 
-BnnBot 遇到网络梗（yyds / 666 / 抽象 / 破防…）需要查词库，靠的是 **梗指南** `dsh-memewiki`。
+BnnBot 遇到网络梗（yyds / 666 / 抽象 / 破防…）要查词库，靠的是 **梗指南** `dsh-memewiki`。
 
-**分工要说清**：
+**分工得说清楚**：
 
 | 数据 | 来源 | 内容 |
 |---|---|---|
 | **网络梗** | 梗指南插件（6792 条词库） | 全网的梗、缩写、黑话 |
 | **群内梗** | `人格/黑话本/<群号>/黑话.md` | 你们群自己的说法 |
 
-两者**互不替代**：梗指南不知道你们群把"砸"当什么用，黑话本也不知道 yyds 是什么。
+这两个**谁也替代不了谁**：梗指南不知道你们群把「砸」当什么用，黑话本也不知道 yyds 是什么。
 
 ### 不装会怎样
 
-她照样能聊天、记忆、主动说话，只是**遇到新梗会说"不知道"**（这比硬编好，但不如真认识）。
+她照样能聊天、能记忆、能主动说话，只是**遇到新梗会说「不知道」**。
+这比硬编一个答案强，但不如真的认识。
 
 跳过安装：`install.sh --skip-meme`。
 
@@ -150,13 +222,12 @@ BnnBot 遇到网络梗（yyds / 666 / 抽象 / 破防…）需要查词库，靠
 ```
 
 > ⚠️ **路径必须是 `<群号>/黑话.md`**，不是 `<人格名>.md`。
-> 写错位置不会被读取，而且**不会报错**（我第一次就写错了）。
+> 写错位置不会被读取，而且**不会报错** —— 我第一次就写错了，白白找了一下午。
 
 ---
-
 ## 第 2 步：一键装（推荐）
 
-如果本文件旁边的 `install.sh` 可用：
+如果本文件旁边的 `install.sh` 能用，就走这条。一次把该装的都装完。
 
 ```bash
 bash install.sh \
@@ -166,31 +237,65 @@ bash install.sh \
   --app-secret "<AppSecret>"
 ```
 
-它做这些：装通道 → 装插件 → 放扩展包 → 写配置 → 验收。
+这条会按顺序做这些事：
 
-只装人格不装玩法：加 `--skip-ext`。
-只装不写配置：加 `--no-config`。
+1. 检查环境（node / pnpm / dsh）
+2. 装通道 `@zaofan/dsh-qqbot`（精确锁到适配过的版本）
+3. 校验上游那 6 个修复还在不在
+4. 装插件 `dsh-bnnbotbox`
+5. 装梗指南 `dsh-memewiki`
+6. 放玩法扩展包 `bnn-custom`
+7. 往配置里追加 qqbot 和 bnnbotbox 两段
+8. 跑一遍验收
+
+想只要人格、不要玩法：加 `--skip-ext`。
+只想装、先不写配置：加 `--no-config`。
 
 > **`install.sh` 从哪来**：
-> - 仓库 clone 下来的话就在根目录
+> - 你是 clone 仓库下来的，它就在仓库根目录
 > - 或者从 [Releases](https://github.com/Bnnforce/BnnBot-Suite/releases/latest) 下载
 
-**脚本跑完跳到第 4 步。**
+**脚本跑完，直接跳到第 4 步。**
+
+### 装到一半失败了怎么办
+
+**放心重跑。** `install.sh` 是幂等的：
+
+- 已经存在的目录会跳过，不会重复 clone
+- 配置文件在追加前会先备份成 `cordis.patch.yml.bak-bnnbot-<日期>`
+- 已经装好的组件会报「已装」，不会重装
+
+所以网络断一次、中途 Ctrl-C 一次，修好之后**重新跑同一条命令**就行，不用从头清理。
 
 ---
 
 ## 第 3 步：手动装（脚本不可用时）
 
-### 3.1 装通道 `@zaofan/dsh-qqbot`（★ 装指定的版本）
+一步一步来。**每装完一样就验一样**，别攒到最后一起看 —— 那样出错你根本不知道是哪一步坏的。
+
+### 3.1 装通道 `@zaofan/dsh-qqbot`（★ 一定要装指定版本）
+
+**先切到 profile 目录：**
 
 ```bash
 cd "{PROFILE_DIR}"
-pnpm add @zaofan/dsh-qqbot@1.13.27
 ```
+
+这条让你进到 DSH 的 profile 目录。后面所有 `pnpm add` 都要在这里执行 ——
+装错地方的话，依赖会装进去但 DSH 根本读不到。
+
+**再装通道插件：**
+
+```bash
+pnpm add @zaofan/dsh-qqbot@1.13.42
+```
+
+这条会从 npm 下载 QQ 通道插件，装进当前 profile 的 `node_modules`。
+`@1.13.42` 就是钉死的版本号，后面不要加 `^`，也不要图省事写成 `latest`。
 
 > ⚠️ **必须钉版本，不要装最新版。**
 >
-> 上游只声明最低版本（`minPluginVersion`），**没有上限机制**，而真实风险是「向上不兼容」。
+> 上游只声明最低版本（`minPluginVersion`），**没有上限机制**，而真实风险恰恰是「向上不兼容」。
 > 实测 `1.13.21`~`1.13.23` 这批版本：
 >
 > | 上游改动 | 对本套组的影响 |
@@ -198,44 +303,91 @@ pnpm add @zaofan/dsh-qqbot@1.13.27
 > | 改了本套组打过补丁的 4 个 dist 文件 | 补丁冲突，相关功能**静默失效** |
 > | `outboundLastCtxFallback` 默认改为 `false`（拒发） | 扩展包 `outbound/60-split-bubbles` 里不传 target 的 `ctx.send()` **全部失败** ⇒ 多段回复只有第一段能发出去 |
 >
-> **为什么不靠 `^1.13.25`**：`^` 允许自动升到更高的小版本，而上面两个坑（契约变化、默认值变化）都是随小版本悄悄来的。
+> **为什么不写成 `^1.13.25`**：`^` 允许自动升到更高的小版本，
+> 而上面两个坑（契约变化、默认值变化）都是随小版本悄悄进来的。
 >
-> 想用最新版：自己承担风险，装完必须看 `verify.sh` 的 `compat` 结果。
+> 想用最新版：风险自己扛，装完必须看 `verify.sh` 的 `compat` 结果。
 
-验证（**必须完全等于这个版本**）：
+**装完验一下版本：**
 
 ```bash
 node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"
-# 期望输出：1.13.39
 ```
 
-装成了别的版本怎么办（pnpm 按老范围解了）：
+这条直接读装好的那个包里的 `package.json`，把版本号打出来。
+**必须完全等于 `1.13.42`**，差一个补丁号都不算过。
+
+**如果装成了别的版本**（pnpm 按老范围给你解了）：
 
 ```bash
 cd "{PROFILE_DIR}"
-pnpm add @zaofan/dsh-qqbot@1.13.27 --save-exact
+pnpm add @zaofan/dsh-qqbot@1.13.42 --save-exact
 ```
+
+`--save-exact` 会把这个精确版本写进 `package.json`，
+这样下次别人再 `pnpm install` 也不会漂到别的版本。
+
+> **坑：`pnpm add` 报 `ERR_PNPM_...` 或者卡住不动**
+> 多半是网络问题。先重试一次；连续两次都失败就先停下（见附录 D）。
 
 ### 3.2 装插件 `dsh-bnnbotbox`
 
+**先把源码拉到本地：**
+
 ```bash
 mkdir -p ~/bnnbot-src && cd ~/bnnbot-src
+```
+
+这条建一个源码缓存目录并进去。`~/bnnbot-src` 就是上面说的 `{SRC_DIR}`，
+它和第 3.1 里的 profile 目录是两个地方，别搞混。
+
+**拉仓库：**
+
+```bash
 git clone --depth 1 https://github.com/Bnnforce/dsh-bnnbotbox.git
+```
+
+这条把插件源码下载下来。`--depth 1` 表示只要最新一次提交、不要完整历史 —— 快很多。
+
+**进目录装依赖：**
+
+```bash
 cd dsh-bnnbotbox
+```
+
+这条进到刚拉下来的插件目录。
+
+```bash
 pnpm install
 ```
 
-挂进 profile：
+这条按目录里的 `package.json` 把依赖装齐。
+**这一步不做，后面 `import` 会直接报 `ERR_MODULE_NOT_FOUND`。**
+
+**把它挂进 profile：**
 
 ```bash
 cd "{PROFILE_DIR}"
+```
+
+这条先回到 profile 目录。
+
+```bash
 pnpm add "link:$HOME/bnnbot-src/dsh-bnnbotbox"
 ```
 
-**验证（关键，不能只看文件）：**
+这条用 `link:` 的方式把本地目录「软链」进 profile ——
+以后改了源码不用重装，重启就能生效。
+
+**验证（关键，不能只看文件在不在）：**
 
 ```bash
 cd "{PROFILE_DIR}"
+```
+
+先回到 profile 目录，因为下面的 `import` 要在那里才能解析到包。
+
+```bash
 node --input-type=module -e "
   const m = await import('dsh-bnnbotbox');
   const n = Object.keys(m.Config.dict).length;
@@ -246,29 +398,86 @@ node --input-type=module -e "
 "
 ```
 
-必须看到 `PASS`。`fields=32` 说明装的是老版本。
+这条是真的把插件加载一遍，然后检查两件事：模块名是不是 `bnnbotbox`、配置字段是不是 52 个。
+
+**必须看到 `PASS`。** 如果打出来 `fields=32`，说明装的是老版本 —— 回去把上面几条重做一遍。
+
+> ⚠️ **坑：手动装完，群里却一点反应都没有**
+> `pnpm add link:...` 只会改 `dependencies`，**不会**把包登记进 `dsh.profile.bundles`。
+> 而 DSH 是按 `bundles` 列表加载的 —— 没登记 = 装好了但完全不生效，而且**不报错**。
+> 一键脚本会自动登记；手动装的话，检查 `{PROFILE_DIR}/package.json` 里
+> `dsh.profile.bundles` 有没有 `dsh-bnnbotbox` 这一项。
 
 ### 3.3 放扩展包（可选，想要积分/点歌/抽奖才需要）
 
+**建目录：**
+
 ```bash
 mkdir -p "{DATA_ROOT}/extension-packs"
+```
+
+这条在数据根下面建出扩展包目录。`-p` 表示上级目录不存在就一起建。
+
+**拉仓库：**
+
+```bash
 cd ~/bnnbot-src
+```
+
+这条回到源码缓存目录（3.2 里用的那个）。
+
+```bash
 git clone --depth 1 https://github.com/Bnnforce/dsh-qqbot-bnn-custom.git
+```
+
+这条把玩法包下载下来。
+
+**复制到数据根：**
+
+```bash
 cp -r dsh-qqbot-bnn-custom "{DATA_ROOT}/extension-packs/bnn-custom"
 ```
 
-> ⚠️ 目标目录名**必须**是 `bnn-custom`。
+这条把它复制过去 —— 真正被读取的是 `{DATA_ROOT}` 里的那一份，不是 `~/bnnbot-src` 里的原仓库。
+
+> ⚠️ 目标目录名**必须**是 `bnn-custom`。叫别的名字扫不到，而且不报错。
+
+**进到扩展包目录做三项自检：**
 
 ```bash
 cd "{DATA_ROOT}/extension-packs/bnn-custom"
-node scripts/check-syntax.mjs     # 期望 ✅ 语法全部通过
-node scripts/doctor.mjs --fix     # 期望 ✅ 必需目录齐全
-node scripts/sync-botplay.mjs     # 同步 13 张卡片的运行时副本
 ```
 
+这条进到扩展包目录，下面三条都要在这里跑。
+
+```bash
+node scripts/check-syntax.mjs
+```
+
+这条检查扩展包里的代码有没有语法错误。期望看到 ✅ 语法全部通过。
+
+```bash
+node scripts/doctor.mjs --fix
+```
+
+这条检查必需目录齐不齐，缺的会自动补上（`--fix`）。期望看到 ✅ 必需目录齐全。
+
+```bash
+node scripts/sync-botplay.mjs
+```
+
+这条把 13 张卡片的运行时副本同步过去。
+**不做这一步，卡片会报「模块加载失败」** —— 文件都在，就是加载不出来。
+
+> **坑：装到一半失败（比如 clone 完但复制失败）**
+> 直接重跑 3.3 就行。但 `cp -r` 之前最好确认目标目录是干净的 ——
+> 目标已存在时 `cp -r` 会把内容**合并**进去，而不是替换，容易留下半新半旧的混合体。
+
+---
 ### 3.4 装自治调度器 `dsh-bnnrealme`（可选，有风险）
 
-> ⚠️ **这一步可以跳过。** 核心功能不依赖它，自我系统、群聊理解都在上面装好的东西里。
+> ⚠️ **这一步可以整个跳过。** 核心功能不依赖它 ——
+> 自我系统、群聊理解，都在上面装好的东西里。
 
 #### 它能做什么
 
@@ -279,7 +488,7 @@ node scripts/sync-botplay.mjs     # 同步 13 张卡片的运行时副本
 
 #### 它不会做什么
 
-- **不会自动升级 DSH 本体**（那是宿主，改坏了整个系统起不来，需要人工处理）
+- **不会自动升级 DSH 本体**（那是宿主，改坏了整个系统起不来，得人工处理）
 - 不会自动升级 APK
 
 #### 风险（装之前先看）
@@ -295,32 +504,58 @@ node scripts/sync-botplay.mjs     # 同步 13 张卡片的运行时副本
 
 ```bash
 cd {SRC_DIR}
-git clone --depth 1 https://github.com/Bnnforce/dsh-bnnrealme.git
+```
 
+这条进到源码缓存目录（就是 3.2 里那个 `~/bnnbot-src`）。
+如果这个目录还不存在，说明你跳过了 3.2，先回去做。
+
+```bash
+git clone --depth 1 https://github.com/Bnnforce/dsh-bnnrealme.git
+```
+
+这条把自治调度器的源码拉下来。
+
+```bash
 cd "{PROFILE_DIR}"
+```
+
+这条回到 profile 目录（挂载必须在这里做）。
+
+```bash
 pnpm add "link:{SRC_DIR}/dsh-bnnrealme"
 ```
+
+这条把它挂进去，用法和第 3.2 步的 `link:` 一样。
 
 #### 装完先做这三个检查
 
 ```bash
-# ① 守护脚本语法（必须通过）
 bash -n {SRC_DIR}/dsh-bnnrealme/scripts/guard.sh
+```
 
-# ② root 可用
+这条只做语法检查、不执行。**必须通过** —— 语法有错的守护脚本不许启动。
+
+```bash
 su -c 'id'
+```
 
-# ③ 确认有备份
+这条确认 root 真的能用。第一次用 `su` 时手机屏幕上可能会弹 root 授权提示，得你手动点同意。
+
+```bash
 ls -la .backup/
 ```
 
-#### 启动守护（想让它真的自己运转时）
+这条看备份目录里有没有东西。**在你 clone 出来的 `dsh-bnnrealme` 目录里跑** ——
+没有备份就别启动，出问题回不去。
+
+#### 启动守护（想让它真的自己运转时才做）
 
 ```bash
 su -c "setsid bash {SRC_DIR}/dsh-bnnrealme/scripts/guard.sh &"
 ```
 
-> 用 `setsid` 让它脱离应用进程树，这样应用被杀时它能活着并恢复。
+这条以 root 身份把守护脚本丢到后台跑。
+用 `setsid` 是为了让它脱离应用进程树 —— 这样应用被杀掉时它还活着，才能把应用重新拉起来。
 
 #### 三个命令
 
@@ -331,26 +566,42 @@ su -c "setsid bash {SRC_DIR}/dsh-bnnrealme/scripts/guard.sh &"
 #### 出问题怎么办
 
 ```bash
-# 停守护
 pkill -f guard.sh
+```
 
-# 手动恢复（从最近备份）
+这条按命令行匹配把守护进程杀掉。**先停守护再修**，不然它会把你的修改又冲掉。
+
+```bash
 cd {SRC_DIR}/dsh-bnnrealme && node lib/index.js --rollback
 ```
+
+这条从最近一次备份手动回滚。守护已经停了才用这条。
 
 #### 卸载
 
 ```bash
 cd "{PROFILE_DIR}"
+```
+
+这条回到 profile 目录。
+
+```bash
 pnpm remove dsh-bnnrealme
+```
+
+这条把包摘掉。
+
+```bash
 pkill -f guard.sh
 ```
+
+最后这条停掉守护进程。**两步都要做** —— 只卸包不停守护，守护还在后台跑。
 
 > 详细的踩坑记录和进阶用法看附录 E。
 
 ### 3.5 写配置
 
-编辑 `{PROFILE_DIR}/cordis.patch.yml`，**追加**以下内容：
+编辑 `{PROFILE_DIR}/cordis.patch.yml`，**追加**下面这段（不是覆盖整个文件）：
 
 ```yaml
 # qqbot 通道：新增一行，配自己的凭证
@@ -385,26 +636,51 @@ pkill -f guard.sh
     dataRoot: ''
 ```
 
-> ⚠️ **两个陷阱**：
-> 1. **YAML 只能用空格缩进，绝不能有 tab**
-> 2. `bnnbotbox` 那行**不能写成 `- insert:`**，否则会插出重复 id。
+这段配置干了两件事：
+
+- 第一段用 `insert` **新增一行** `im-qqbot-2`，专门放你自己的凭证。
+- 第二段**按 id 覆盖** `bnnbotbox` 的 config，把它指向同一个 `{DATA_ROOT}`。
+
+> ⚠️ **两个陷阱，都有人踩过**：
+> 1. **YAML 只能用空格缩进，绝对不能有 tab。** 混进一个 tab，整个配置就解析不了。
+> 2. `bnnbotbox` 那段**不能写成 `- insert:`**，否则会插出一个重复 id。
 >    它由插件自带的 patch 自动插入，我们只是按 id 覆盖它的 `config`。
 
-验证配置语法：
+**先查有没有 tab：**
 
 ```bash
 cd "{PROFILE_DIR}"
+```
+
+这条进到 profile 目录，因为配置文件就在这儿。
+
+```bash
 grep -nP "^\t" cordis.patch.yml && echo "❌ 有 tab" || echo "✅ 无 tab"
+```
+
+这条把所有以 tab 开头的行列出来 —— 列出来就说明有问题。
+
+**再查配置能不能被解析：**
+
+```bash
 dsh --profile "{PROFILE}" --dump-config >/dev/null 2>&1 && echo "✅ 配置能解析" || echo "❌ 配置有语法错误"
 ```
+
+这条让 DSH 真去解析一遍配置。能把配置树打出来，就说明语法没问题。
+
+> ⚠️ **坑：`dsh: command not found`**
+> Android App 里 `dsh` 常常不在 PATH 上，这条会直接失败。
+> 这种情况下别硬试，改看上面那条 tab 检查，再肉眼核对一遍缩进。
 
 ---
 
 ## 第 4 步：重启 DSH
 
-**必须重启，不是热重载。** 告诉人类去做，或者自己重启引擎。
+**必须重启，不是热重载。** `hooks` / `commands` 这一类不支持热重载，不重启就等于没改。
 
-重启后的第一次启动会自动做这些（**只在缺失时做，不覆盖已有文件**）：
+让本人去点重启，或者你自己把引擎重启掉。
+
+重启后的第一次启动会自动做这些事（**只在缺失时做，绝不覆盖你已有的文件**）：
 
 | 动作 | 结果 |
 |---|---|
@@ -412,9 +688,15 @@ dsh --profile "{PROFILE}" --dump-config >/dev/null 2>&1 && echo "✅ 配置能�
 | 建必需目录 | `Bot/人格/`、`Bot/人格/积分/`、`.qqbot-extensions/data/` |
 | 同步卡片 | 13 张卡片 + `lib/` 依赖树复制到 `.qqbot-extensions/` |
 
+> **坑：重启后「看起来什么都没变」**
+> 先确认你是真的重启了，而不是在设置里点了保存。
+> 保存 ≠ 重启，配置要下一次启动才会读。
+
 ---
 
 ## 第 5 步：验收（必须做，别跳过）
+
+判断标准只有一条：**能跑才算过，文件存在不算。**
 
 ### 一条命令版
 
@@ -422,19 +704,34 @@ dsh --profile "{PROFILE}" --dump-config >/dev/null 2>&1 && echo "✅ 配置能�
 bash verify.sh --workspace "{WORKSPACE}" --data-root "{DATA_ROOT}"
 ```
 
-期望 `通过 N / 警告 M / 失败 0`。
+这条把环境、组件、卡片、配置全部查一遍，最后给个汇总。
+
+期望结果：`通过 N / 警告 M / 失败 0`。
 
 ### 手动版
 
+想逐项看清楚，就一条条来。
+
+**① 插件能不能加载、配置是不是 52 字段**
+
 ```bash
-# ① 插件能加载且配置 52 字段
 cd "{PROFILE_DIR}"
+```
+
+这条进 profile 目录，`import` 要在这里才解析得到包。
+
+```bash
 node --input-type=module -e "
   const m = await import('dsh-bnnbotbox');
   console.log('PASS', m.name, Object.keys(m.Config.dict).length);
 "
+```
 
-# ② 卡片真的能加载（13/13）
+这条真的 import 一次，打印模块名和配置字段数。期望看到 `PASS bnnbotbox 52`。
+
+**② 13 张卡片是不是真的都能加载**
+
+```bash
 cd "{DATA_ROOT}/.qqbot-extensions/botplay" && node --input-type=module -e "
 import fs from 'node:fs';
 let ok = 0; const bad = [];
@@ -444,11 +741,24 @@ for (const f of fs.readdirSync('.').filter(x => x.endsWith('.mjs'))) {
 }
 console.log('cards=' + ok + '/13', bad.length ? 'BAD=' + bad.join(',') : 'PASS');
 "
+```
 
-# ③ 运行时状态
+这条进到卡片目录，把每个 `.mjs` 都真的 import 一遍，数出来有几张能加载。
+期望看到 `cards=13/13 PASS`。后面带 `BAD=xxx` 就说明哪一张坏了。
+
+**③ 看运行时状态**
+
+```bash
 cat "{DATA_ROOT}/.qqbot-extensions/data/version-guard.json"
+```
+
+这条看版本守卫记录的加载状态，里面 `"status": "ok"` 就是好的。
+
+```bash
 cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 ```
+
+这条看启动的时候到底建了哪些目录。
 
 **通过标准**：
 
@@ -461,9 +771,9 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 
 ---
 
-## 第 6 步：交给人类做最后一步（AI 做不了）
+## 第 6 步：最后一步只能由你来做（AI 做不了）
 
-明确告知人类：
+明确告知本人：
 
 ```
 装好了。剩下三件需要你自己做：
@@ -479,7 +789,6 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 ```
 
 ---
-
 ## 附录 A：这套东西由什么组成
 
 | 组件 | 来源 | 许可 |
@@ -498,23 +807,35 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | DSH | `0.2.2-rc.3` |
 | Node.js | `24.18.0`（要求 ≥ 24.9.0） |
 | pnpm | `10.12.1`（要求 ≥ 9） |
-| `@zaofan/dsh-qqbot` | `1.13.39` |
-| `dsh-bnnbotbox` | `3.6.1` |
-| `dsh-qqbot-bnn-custom` | `1.4.0` |
+| `@zaofan/dsh-qqbot` | `1.13.42` |
+| `dsh-bnnbotbox` | `3.11.0` |
+| `dsh-qqbot-bnn-custom` | `2.8.0` |
 
 ---
 
 ## 附录 C：装不上时
 
-按顺序跑这三条，输出全部贴出来：
+**按顺序跑这三条**，把输出全部贴出来 —— 有这三段，别人就能判断问题出在哪：
 
 ```bash
 cd "{PROFILE_DIR}" && node --input-type=module -e "await import('dsh-bnnbotbox')"
+```
+
+这条验插件本体能不能加载。没报错就说明插件本身是好的。
+
+```bash
 cd "{DATA_ROOT}/extension-packs/bnn-custom" 2>/dev/null && node scripts/doctor.mjs
+```
+
+这条验扩展包的目录和数据对不对。
+
+```bash
 bash verify.sh --workspace "{WORKSPACE}" --data-root "{DATA_ROOT}"
 ```
 
-对照 [docs/06-排障.md](docs/06-排障.md) 的症状表。
+这条整体再验一遍，给出汇总。
+
+然后对照 [docs/06-排障.md](docs/06-排障.md) 里的症状表。
 
 **最高频的五个原因**：
 
@@ -525,6 +846,21 @@ bash verify.sh --workspace "{WORKSPACE}" --data-root "{DATA_ROOT}"
 | `配置里缺 bnnbotbox 行` | `bnnbotbox` 写成了 `insert` | 改成按 id 覆盖 |
 | 卡片报「模块加载失败」 | 没同步运行时副本 | `node scripts/sync-botplay.mjs` |
 | 扩展包加载不出来 | 目录名不是 `bnn-custom` | 改名 |
+
+---
+
+## 附录 D：停止条件（AI 必须停）
+
+碰到下面任何一条，**停下来报告，别猜着修**：
+
+- 拿不到 `appId` / `appSecret`
+- Node 版本 < 24.9.0 且无法升级
+- `pnpm add` 连续两次网络失败
+- 插件 import 一直失败
+- 需要删除或覆盖任何已有数据目录
+- 配置文件里已有同名 id 且结构看不懂
+
+**停下来报告，比猜着修好。**
 
 ---
 
@@ -548,54 +884,80 @@ bash verify.sh --workspace "{WORKSPACE}" --data-root "{DATA_ROOT}"
 
 ```bash
 cd ~/bnnbot-src
-git clone --depth 1 https://github.com/Bnnforce/dsh-bnnrealme.git
+```
 
+这条进源码缓存目录。
+
+```bash
+git clone --depth 1 https://github.com/Bnnforce/dsh-bnnrealme.git
+```
+
+这条拉源码。
+
+```bash
 cd "{PROFILE_DIR}"
+```
+
+这条回 profile 目录。
+
+```bash
 pnpm add link:~/bnnbot-src/dsh-bnnrealme
 ```
+
+这条用 `link:` 把它挂进去。
 
 ### 装了之后要做什么
 
 首次使用前，**先确认备份机制可用**：
 
 ```bash
-# 1. 检查 guard.sh 语法
 bash -n ~/bnnbot-src/dsh-bnnrealme/scripts/guard.sh
+```
 
-# 2. 确认 root 可用
+这条只做语法检查、不执行。必须通过。
+
+```bash
 su -c 'id'
+```
 
-# 3. 启动守护（脱离进程树）
+这条确认 root 可用。
+
+```bash
 su -c "setsid bash ~/bnnbot-src/dsh-bnnrealme/scripts/guard.sh &"
 ```
+
+这条以 root 身份启动守护，并让它脱离进程树。
 
 ### 出问题怎么办
 
 ```bash
-# 停守护
 pkill -f guard.sh
+```
 
-# 手动恢复（从最近备份）
+这条停守护。**先停再修**。
+
+```bash
 node ~/bnnbot-src/dsh-bnnrealme/lib/index.js --rollback
 ```
+
+这条从最近一次备份回滚。
 
 ### 卸载
 
 ```bash
 cd "{PROFILE_DIR}"
+```
+
+这条回 profile 目录。
+
+```bash
 pnpm remove dsh-bnnrealme
+```
+
+这条把包摘掉。
+
+```bash
 pkill -f guard.sh
 ```
 
----
-
-## 附录 D：停止条件（AI 必须停）
-
-- 拿不到 `appId` / `appSecret`
-- Node 版本 < 24.9.0 且无法升级
-- `pnpm add` 连续两次网络失败
-- 插件 import 一直失败
-- 需要删除或覆盖任何已有数据目录
-- 配置文件里已有同名 id 且结构看不懂
-
-**停下来报告，比猜着修好。**
+这条停掉守护。**后两步都要做**，只卸包不停守护等于没卸干净。
