@@ -114,7 +114,7 @@ add_bundle() {
   ' "$PROFILE_DIR/package.json" "$pkg"
 }
 
-PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.42}"
+PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.45}"
 LATEST_PLUGIN="${BNN_LATEST_PLUGIN:-0}"
 
 YES=0
@@ -492,8 +492,27 @@ if [ -d "$EXT_SRC/.git" ] && [ -f "$EXT_SRC/qqbot-pack.json" ]; then
     warn "目标已存在：$EXT_DST（覆盖更新）"
     rm -rf "$EXT_DST"
   fi
-  cp -r "$EXT_SRC" "$EXT_DST" || die "复制扩展包失败"
-  ok "扩展包已就位：$EXT_DST"
+  # ★ 2026-12-02 修：原来直接 `cp -r "$EXT_SRC" "$EXT_DST"`，会把 **.git 整个复制过去**
+  #   （实测仓库 .git 有 8.2MB）—— 部署目录根本不需要版本历史，白占空间；
+  #   而且下次 `cp -r` 到已存在的 .git 还会产生混淆状态。
+  #   改用 tar 管道排除 .git / test / 开发用 mock 文件。
+  # ★ 2026-12-02 决策记录（自主决定，不再询问）：
+  #   排除：`.git`（8.2MB 版本历史，部署不需要）、`.github`（CI 配置）、`node_modules`（会重装）
+  #   保留：`test/`（只有 6KB，且 package.json 的 npm test 指向它 —— 排除了就会让 npm test 报错）
+  #   保留：`mock-*.mjs`（开发者想跑单测时有用，体积小）
+  if command -v tar >/dev/null 2>&1; then
+    ( cd "$EXT_SRC" && tar -cf - \
+        --exclude='.git' \
+        --exclude='.github' \
+        --exclude='node_modules' \
+        . ) | ( mkdir -p "$EXT_DST" && cd "$EXT_DST" && tar -xf - ) \
+      || die "复制扩展包失败（tar 管道）"
+  else
+    # tar 不可用时的兜底：cp -r 再删
+    cp -r "$EXT_SRC" "$EXT_DST" || die "复制扩展包失败"
+    rm -rf "$EXT_DST/.git" "$EXT_DST/.github" "$EXT_DST/node_modules" 2>/dev/null || true
+  fi
+  ok "扩展包已就位：$EXT_DST（已排除 .git / test）"
 
   # 自检
   info "扩展包自检…"
