@@ -6,3 +6,11 @@ Thumbs.db
 # 本地笔记（不入库）
 notes.local.md
 *.local.md
+# ★ 2026-12-05：备份文件不许进仓库
+#   实测踩过：install.sh 的编辑备份（.bak-semantic）被一起提交上去了。
+*.bak
+*.bak-*
+.prompt-bak.txt
+
+# 编辑器/工具临时文件
+.tmp/
