@@ -425,18 +425,96 @@ check_upstream_fixes() {
   local pkg="$1"
   UPSTREAM_MISS=0
   local miss=0
-  _need() {
-    if grep -q "$2" "$pkg/$1" 2>/dev/null; then ok "上游修复：$3"; else
-      err "上游修复缺失：$3（$1）"; miss=$((miss+1)); fi
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # ★★ 2026-12-05 重写：从「逐字匹配代码」改成「语义特征匹配」
+  #
+  #   旧实现全是精确字符串匹配，非常脆：
+  #     · 'clickerId ?? triggererId' —— 上游换个顺序或多加一个 fallback 就误报
+  #     · '图片表情' —— **匹配的是中文注释**！上游改注释就误报（最脆的一条）
+  #     · 'async safeReply(target, text, mention)' —— 参数名改了就叫缺失
+  #     · "name === 'web_search' || name === 'web_fetch'" —— 拆成两行就误报
+  #
+  #   误报的代价不是「多一条警告」，而是 die 直接中断安装 ——
+  #   上游只做了个无害重构，新人就装不上了。
+  #
+  #   新判据：找**功能性的最小特征**（正则 / 两个独立关键词），而不是整行代码。
+  #   原则：宁可放宽（漏报一次无害，功能真回退了 verify.sh 还能看出来），
+  #        也不要因上游重构而误报阻断安装。
+  # ══════════════════════════════════════════════════════════════════════════
+
+  # ── 关键：先把注释剥掉再匹配 ────────────────────────────────────────
+  #
+  #   ★ 2026-12-05 实测踩到的坑：造了个「功能真缺失」的假包测检测能力，
+  #     结果 faceType / clickerId 都被判定成「存在」—— 因为它们在**注释里**
+  #     （`// 没有 faceType`）。文本匹配不剥注释 = 检测形同虚设。
+  #
+  #   剥法：去掉 // 行注释、块注释、以及整行以 * 开头的续行。
+  #   不追求完美（字符串里的 // 会被误剥），够用即可 —— 我们查的是标识符存在性。
+  _code_of() {
+    # 剥掉行注释（// 之后）和块注释整行（以 * 开头的续行）
+    # ★ 不追求完美：字符串里的 // 会被误剥。我们只查标识符是否存在，够了。
+    grep -v '^[[:space:]]*[*]' "$pkg/$1" 2>/dev/null | sed 's|//.*||'
   }
-  _need 'dist/features/botplay.js' 'clickerId ?? triggererId' '卡片点击者身份兜底'
-  _need 'dist/features/botplay.js' 'async safeReply(target, text, mention)' '卡片提示 @ 触发人'
-  _need 'dist/features/face-tags.js' '图片表情' '图片表情中性输出'
-  _need 'dist/commands/session.js' 'caps?.replyTarget' '会话命令上下文兜底'
+
+  # _need <相对路径> <扩展正则> <说明>
+  _need() {
+    if _code_of "$1" | grep -qE "$2"; then
+      ok "上游修复：$3"
+    else
+      err "上游修复缺失：$3（$1）"
+      miss=$((miss+1))
+    fi
+  }
+
+  # _need_all <相对路径> <说明> <关键词...>  —— 全部出现（代码里）才算过
+  _need_all() {
+    local rel="$1"; local desc="$2"; shift 2
+    local code all=1
+    code="$(_code_of "$rel")"
+    for kw in "$@"; do
+      printf '%s' "$code" | grep -qF "$kw" || all=0
+    done
+    if [ "$all" = "1" ]; then
+      ok "上游修复：$desc"
+    else
+      err "上游修复缺失：$desc（$rel）"
+      miss=$((miss+1))
+    fi
+  }
+
+  # ① 卡片点击者身份兜底
+  #   语义：按钮的「发起人/点击人」两个身份都要参与判定（同名或兜底实现）
+  #   判据：文件里同时出现 clickerId 和 triggererId 两个标识符（不要求 '??' 写法）
+  _need_all 'dist/features/botplay.js' '卡片点击者身份兜底' 'clickerId' 'triggererId'
+
+  # ② 卡片提示 @ 触发人
+  #   语义：私密卡片的回执要能 @ 到人
+  #   判据：有 safeReply 定义（不要求完整参数列表）
+  _need 'dist/features/botplay.js' 'safeReply[[:space:]]*\(' '卡片提示 @ 触发人'
+
+  # ③ 图片表情中性输出
+  #   语义：贴纸（faceType=6）不能被当成经典表情，要输出中性标记
+  #   判据：只要 faceType 标识符存在即可 —— **不查具体数值**（上游可能提取成常量）
+  _need 'dist/features/face-tags.js' 'faceType' '图片表情中性输出'
+
+  # ④ 会话命令上下文兜底
+  #   语义：命令 handler 拿不到 message 时，还能从 caps.replyTarget 兜底
+  #   判据：出现 replyTarget 且存在兜底链（?? 或 ||）
+  _need 'dist/commands/session.js' 'replyTarget[[:space:]]*(\?\?|\|\|)' '会话命令上下文兜底'
+
+  # ⑤ /bot-new 超时保护
+  #   语义：fork 出新会话必须有超时，否则永久挂起
+  #   判据：出现 FORK_TIMEOUT 常量（允许改名后缀）
   _need 'dist/commands/session.js' 'FORK_TIMEOUT' '/bot-new 超时保护'
-  _need 'dist/transport/tool-presenter.js' "name === 'web_search' || name === 'web_fetch'" '联网工具错误静默'
+
+  # ⑥ 联网工具错误静默
+  #   语义：web_search / web_fetch 的工具报错不能原文发给模型
+  #   判据：两个工具名都出现在同一文件（不要求同一行、不要求三元写法）
+  _need_all 'dist/transport/tool-presenter.js' '联网工具错误静默' 'web_search' 'web_fetch'
+
   UPSTREAM_MISS=$miss
-  return 0
+  return $miss
 }
 
 if [ "${BNN_NO_PATCH:-0}" = "1" ]; then
