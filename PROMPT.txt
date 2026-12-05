@@ -1,35 +1,146 @@
-把 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.8.0/INSTALL.md 下载并读完，按它把 BnnBot 装好。装之前先问我要 QQ 机器人的 AppID 和 AppSecret；装完跑 verify.sh 验收，然后告诉我哪些验证过、哪些需要我自己做。
+# BnnBot 套组 · Agent 安装提示词
+
+> **给 AI 代理用的。** 人类请读 README.md。
+> 版本：**v2.9.0**（2026-12-05）· 对应组件版本见下表，**必须精确安装**，不要用 ^ 或 latest。
 
 ---
-备用文案（任选一条）
 
-【最短】
-下载并读 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.8.0/INSTALL.md ，照它装 BnnBot。
+## 一、复制这段给 AI（长版，推荐）
 
-【全自动，少问】
-下载 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.8.0/install.sh 和同目录的 INSTALL.md，
-按 INSTALL.md 执行；路径自己定（工作区用 ~/bnnbot），只在要 appId/appSecret 时问我。
+```
+把下面这件事做完：在这台机器上安装 BnnBot 套组 v2.9.0，装完自验收。
 
-【只装人格不装玩法】
-同上，但跳过扩展包（只装 dsh-bnnbotbox）。
+【内容来源】
+安装手册：
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/INSTALL.md
+代理手册：
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/AGENT.md
 
-【只检查不装】
-下载 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.8.0/verify.sh ，
-对我的现有安装做验收（参数见 INSTALL.md 第 5 步），报告结果，不要装或改任何东西。
+先读 AGENT.md（它是写给你的），再按它执行。INSTALL.md 是给人看的细节，需要时查。
 
-【本地文件版】（拉不到时）
-我把 INSTALL.md 内容贴给你了 / 文件在你本地 <路径>，按它执行。
+【版本必须精确，不许浮动】
+  @zaofan/dsh-qqbot   1.13.47   <- 用 --save-exact，不要 ^
+  dsh-bnnbotbox       3.15.0    <- 本地包，link 安装
+  dsh-bnnrealme       0.8.0     <- 可选，需人类明确同意才装
+  bnn-custom          2.11.0    <- 扩展包，目录名必须叫 bnn-custom
 
-【raw 链接版】
-https://raw.githubusercontent.com/Bnnforce/BnnBot-Suite/main/INSTALL.md
-⚠️ 这个域名在部分网络（尤其国内）会被重置，优先用上面的 releases 链接。
+禁止：
+  - pnpm add @zaofan/dsh-qqbot（不带版本）→ 会装到最新版，可能不兼容
+  - 用 latest / ^ / ~ / * 任何浮动版本
+  - 自己升级其中任何一个到更新的版本
+
+【必须问人类，不许自己编】
+  1. QQ 机器人 AppID
+  2. QQ 机器人 AppSecret
+  3. 工作区路径（Android 常见 /sdcard/DSH）
+  4. 要不要装 dsh-bnnrealme（自治调度器，需要 root、会重启应用，默认不装）
+
+【装完必须验收，不许说"应该好了"】
+  bash <releases>/v2.9.0/verify.sh --profile <PROFILE>
+  把结果逐条报告：通过的、失败的、需要人类手动确认的。
+
+【卡住就停】
+  任何一步失败 → 停下来说明：哪一步、报什么错、你试过什么。不要瞎改配置、不要跳过。
+```
 
 ---
-分发地址说明
-  首选（实测稳定 3/3）：
-    https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.8.0/INSTALL.md
-  次选：
-    https://github.com/Bnnforce/BnnBot-Suite/raw/main/INSTALL.md   （302 后可能被重置）
-  不推荐：
-    https://raw.githubusercontent.com/...   （本机实测 HTTP 000，连接重置）
-    https://cdn.jsdelivr.net/...            （本机实测 HTTP 000）
+
+## 二、简版（人类只需要一句话时）
+
+```
+按 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/AGENT.md
+安装 BnnBot 套组 v2.9.0。所有组件用精确版本（qqbot 1.13.47 / box 3.15.0 /
+custom 2.11.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结果。
+```
+
+---
+
+## 三、场景变体
+
+### 3.1 只装人格 + 记忆（不装玩法）
+
+```
+同上，但跳过扩展包 bnn-custom。只装 @zaofan/dsh-qqbot@1.13.47 和 dsh-bnnbotbox@3.15.0。
+```
+
+### 3.2 加上自治调度器
+
+```
+同上（完整安装），额外装 dsh-bnnrealme@0.8.0。
+注意：它需要 root 权限，连不上会静默降级 —— 装完必须验证它的设置面板能打开。
+```
+
+### 3.3 只验收，不安装
+
+```
+不要装任何东西。跑：
+bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/verify.sh --profile <PROFILE>
+对照 AGENT.md 的验收标准逐项报告，指出哪里不符。不许修改任何文件。
+```
+
+### 3.4 离线 / 网络受限
+
+```
+网络拉不到 GitHub releases 时：
+1. 先试 releases/download/v2.9.0/AGENT.md
+2. 失败再试 /raw/v2.9.0/AGENT.md（会 302）
+3. 都不行就让人把 AGENT.md 内容贴给你
+不要用 raw.githubusercontent.com 和 cdn.jsdelivr.net —— 国内网络常被重置。
+```
+
+---
+
+## 四、为什么指定 release 而不是 main 分支的 md
+
+| 链接形式 | 稳定性 | 说明 |
+|---|---|---|
+| `releases/download/v2.9.0/AGENT.md` | **首选** | 固定版本，内容与附件一致，实测 3/3 通 |
+| `/raw/v2.9.0/AGENT.md` | 次选 | 会 302 到 raw 域名，可能被重置 |
+| `/raw/v2.9.0/AGENT.md` | **别用** | main 在变，读到的手册可能和你要装的版本对不上 |
+| `raw.githubusercontent.com` | **别用** | 国内实测连接重置 |
+
+**核心原则**：**手册版本必须与要安装的版本一致。** 用 main 分支的手册去装 v2.9.0，会踩「文档比代码新」的坑。
+
+---
+
+## 五、组件版本对照（v2.9.0）
+
+| 组件 | 版本 | 安装方式 | 必需 |
+|---|---|---|---|
+| DSH 宿主 | >= 0.2.2-rc.3 | 安装包（Android: DeepCode APK） | 是 |
+| `@zaofan/dsh-qqbot` | **1.13.47** | `pnpm add --save-exact` | 是 |
+| `dsh-bnnbotbox` | **3.15.0** | 本地包 link | 是 |
+| `bnn-custom` | **2.11.0** | 复制到 `{DATA_ROOT}/extension-packs/bnn-custom` | 可选 |
+| `dsh-bnnrealme` | **0.8.0** | 本地包 link | 可选（需 root） |
+
+**Node**：>= 24.9.0
+
+---
+
+## 六、本次版本变化（相对 v2.8.0）
+
+| 组件 | v2.8.0 -> v2.9.0 |
+|---|---|
+| `@zaofan/dsh-qqbot` | 1.13.45 -> **1.13.47** |
+| `dsh-bnnbotbox` | 3.12.0 -> **3.15.0**（设置面板 5 处修复 + L1 总开关） |
+| `bnn-custom` | 2.9.0 -> **2.11.0**（自主方向卡 + 任务中心三层总闸） |
+| `dsh-bnnrealme` | 0.5.0 -> **0.8.0**（设置面板死锁修复 + L1 总开关） |
+
+**升级注意**：从 v2.8.0 升上来时，`contextlessSmart` 有个上游未修的 bug，
+需要在 `dist/features/contextless-store.js` 打本地补丁 —— 详见各组件仓库的 CHANGELOG。
+
+---
+
+## 七、分发链接可靠性
+
+```
+首选（实测 3/3 成功）：
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/AGENT.md
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/INSTALL.md
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/install.sh
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/verify.sh
+
+不推荐：
+  https://raw.githubusercontent.com/...   本机实测 HTTP 000（连接重置）
+  https://cdn.jsdelivr.net/...            本机实测 HTTP 000
+```

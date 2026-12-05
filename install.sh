@@ -114,7 +114,9 @@ add_bundle() {
   ' "$PROFILE_DIR/package.json" "$pkg"
 }
 
-PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.45}"
+# 钉死的上游版本（2026-12-05 升到 1.13.47）。
+# 上游只给下限不给上限，浮动安装会踩不兼容 —— 见 AGENT.md §0。
+PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.47}"
 LATEST_PLUGIN="${BNN_LATEST_PLUGIN:-0}"
 
 YES=0

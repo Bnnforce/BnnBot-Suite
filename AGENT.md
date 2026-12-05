@@ -6,9 +6,38 @@
 > 你的任务：**把 BnnBot 套组装到这台机器上并验证可用。**
 > 按步骤执行，每步都有通过判据。**判据不过不要往下走。**
 
+**套组版本：v2.9.0（2026-12-05）**
+
 ---
 
-## 0. 铁律（违反会静默装坏）
+## 0. 精确版本表（不许浮动）
+
+**装错版本会静默不兼容。下表是唯一正确答案。**
+
+| 组件 | 精确版本 | 安装命令 |
+|---|---|---|
+| `@zaofan/dsh-qqbot` | **1.13.47** | `pnpm add @zaofan/dsh-qqbot@1.13.47 --save-exact` |
+| `dsh-bnnbotbox` | **3.15.0** | 本地包 link（见 §4） |
+| `dsh-bnnrealme` | **0.8.0** | 本地包 link（见 §4，可选） |
+| `bnn-custom` | **2.11.0** | 扩展包，目录名必须 `bnn-custom`（见 §5） |
+
+**禁止**：
+
+- `pnpm add @zaofan/dsh-qqbot`（不带版本）→ 装到 latest，可能不兼容
+- `^1.13.47` / `~1.13.47` / `*` / `latest` 任何浮动写法
+- 自作主张升级其中任何一个
+
+**装完必须核对**：
+
+```bash
+node -e "console.log(require(process.argv[1]+'/package.json').version)" \
+  "$DSH_PROFILE_DIR/node_modules/@zaofan/dsh-qqbot"
+# 输出必须是 1.13.47，不是其它数字
+```
+
+---
+
+## 0.5 铁律（违反会静默装坏）
 
 | # | 规则 |
 |---|---|
@@ -18,11 +47,13 @@
 | 4 | **不要改 `dataRoot`**。它决定所有数据的位置，改了等于数据消失 |
 | 5 | 每步失败 → **停下来报告**，不要猜着修、不要跳过 |
 | 6 | 扩展包目录名**必须**是 `bnn-custom` |
-| 7 | 这个机可能是 Android：**没有 `tar czf`、没有软链、`/tmp` 不可写**（见 §7） |
+| 7 | 这机器可能是 Android：**没有 `tar czf`、没有软链、`/tmp` 不可写**（见 §7） |
+| 8 | **装完必须跑 `verify.sh`**，逐条报告结果，不许说「应该好了」 |
 
 ---
 
 ## 1. 先探明环境（不要假设）
+
 
 ```bash
 node --version
@@ -84,7 +115,7 @@ pnpm add @zaofan/dsh-qqbot
 node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"
 ```
 
-输出 ≥ `1.13.16` 才算过。
+输出必须**恰好是** `1.13.47`（不是 ≥ 某个版本 —— 浮动会踩不兼容）。
 
 ---
 

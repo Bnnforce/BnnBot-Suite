@@ -1,8 +1,8 @@
 {
   "suite": "BnnBot-Suite",
   "title": "BnnBot 套组",
-  "version": "2.8.0",
-  "updated": "2026-12-02",
+  "version": "2.9.0",
+  "updated": "2026-12-05",
   "description": "QQ 机器人「人格 + 记忆 + 玩法」的部署总入口",
   "license": "MIT",
   "entrypoints": {
@@ -46,23 +46,23 @@
       "npm": "@zaofan/dsh-qqbot",
       "repo": "https://github.com/zaofan-make/dsh-qqbot",
       "license": "AFL-3.0",
-      "verified": "1.13.40",
+      "verified": "1.13.47",
       "minVersion": "1.13.16",
       "install": {
         "kind": "pnpm",
         "cwd": "{PROFILE_DIR}",
-        "cmd": "pnpm add @zaofan/dsh-qqbot@1.13.39 --save-exact",
+        "cmd": "pnpm add @zaofan/dsh-qqbot@1.13.47 --save-exact",
         "note": "必须精确版本，不要用 ^"
       },
-      "pinnedVersion": "1.13.39",
+      "pinnedVersion": "1.13.47",
       "pinReason": "上游无上限版本机制；1.13.21+ 改了本套组 4 个补丁目标文件、把 outboundLastCtxFallback 默认改为拒发 ⇒ 多段回复只有第一段能发出去",
       "optOut": {
         "flag": "--latest-plugin",
         "note": "装最新版：自担风险，装完看 verify.sh 的 compat"
       },
-      "pinned": "1.13.39",
+      "pinned": "1.13.47",
       "note": "1.13.25 已合并我们提交的 5 个修复（PR #88）；本地 dist 补丁全部退役，install.sh 只校验功能代码。",
-      "version": "1.13.45"
+      "version": "1.13.47"
     },
     {
       "id": "bnnbotbox",
@@ -290,7 +290,7 @@
   ],
   "versionPinning": {
     "principle": "上游只给下限、没有上限；本套组按「验证过的精确版本」安装",
-    "channelPlugin": "1.13.39",
+    "channelPlugin": "1.13.47",
     "extensionPackDeclares": {
       "file": "qqbot-pack.json",
       "fields": [
@@ -310,7 +310,7 @@
   },
   "installSteps": [
     "① 检查环境",
-    "② 装通道 @zaofan/dsh-qqbot（钉死 1.13.39）",
+    "② 装通道 @zaofan/dsh-qqbot（钉死 1.13.47）",
     "②b 校验上游修复（不再打补丁）",
     "②c 登记 profile bundles",
     "②d 装 QQ 群聊预设（preset: qqbot）",
@@ -342,8 +342,8 @@
     "--profile <name>"
   ],
   "versions": {
-    "@zaofan/dsh-qqbot": "1.13.39"
+    "@zaofan/dsh-qqbot": "1.13.47"
   },
   "cleanInstallVerified": "2026-11-24：headless 干净环境从零装通，verify.sh 14 通过 / 0 失败",
-  "channelPlugin": "1.13.39"
+  "channelPlugin": "1.13.47"
 }
