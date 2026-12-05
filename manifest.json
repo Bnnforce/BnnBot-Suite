@@ -102,7 +102,7 @@
       "required": false,
       "repo": "https://github.com/Bnnforce/dsh-qqbot-bnn-custom",
       "license": "MIT",
-      "verified": "2.10.0",
+      "verified": "2.11.0",
       "install": {
         "kind": "copy",
         "to": "{DATA_ROOT}/extension-packs/bnn-custom"
@@ -111,7 +111,7 @@
       "optionalDeps": {
         "silk-wasm": "^3.7.1"
       },
-      "version": "2.10.0"
+      "version": "2.11.0"
     },
     {
       "id": "memewiki",
