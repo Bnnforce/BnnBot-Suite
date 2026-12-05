@@ -20,14 +20,14 @@
 安装手册：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/INSTALL.md
 ```
 
 同一个目录下还有两个可执行脚本：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/install.sh
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/verify.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/verify.sh
 ```
 
 ⚠️ **别用 `raw.githubusercontent.com`。** 本机实测这个域名会连接重置（HTTP 000），
@@ -624,6 +624,73 @@ pkill -f guard.sh
 
 > 详细的踩坑记录和进阶用法看附录 E。
 
+### 3.4b 装任务中心面板 `dsh-bnntasks-ui`（可选）
+
+> **这一步可以跳过。** 不装的话，任务中心照样在跑，只是没有可视化界面。
+> 想调开关得手动改 `{工作区}/Bot/任务中心/tasks.json`。
+
+#### 它能做什么
+
+在 DSH 设置页加一页「任务中心」，把 37 个任务的三层开关做成界面：
+
+| 层 | 字段 | 作用 |
+|---|---|---|
+| ① 总闸 | `masterEnabled` | false = 所有任务停摆 |
+| ② 来源闸 | `disabledOwners` | `['ext']` = 只停扩展包 |
+| ③ 单任务 | `tasks[].enabled` | 逐个开关 |
+
+**改完即时生效**（调度器 1 秒热读，不用重启引擎）。
+
+#### 为什么它是独立插件
+
+任务中心不属于任何一个插件：28 个 ext 任务来自扩展包，9 个 plugin 任务来自各插件。
+塞进任何业务插件都会重演同一个坑 —— **插件一关，面板跟着没了**。
+所以它独立，永远开着，谁都不依赖。
+
+#### 装法
+
+```bash
+cd {SRC_DIR}
+git clone --depth 1 https://github.com/Bnnforce/dsh-bnntasks-ui.git
+cd "{PROFILE_DIR}"
+pnpm add "link:{SRC_DIR}/dsh-bnntasks-ui"
+```
+
+然后**必须登记进 bundles**，否则 DSH 不加载（装好了也不报错）：
+
+```bash
+node -e "
+  const fs=require('fs');
+  const p='package.json';
+  const j=JSON.parse(fs.readFileSync(p,'utf8'));
+  if(!j.dsh.profile.bundles.includes('dsh-bnntasks-ui'))
+    j.dsh.profile.bundles.push('dsh-bnntasks-ui');
+  fs.writeFileSync(p, JSON.stringify(j,null,2)+'\\n');
+  console.log('已登记');
+"
+```
+
+最后在 `cordis.patch.yml` 加一段（**注意是 `insert:`，不是顶层 `- id:`**）：
+
+```yaml
+- insert:
+    - id: bnntasks-ui
+      name: dsh-bnntasks-ui
+```
+
+重启 DSH，设置页应出现「任务中心」。
+
+#### 验证
+
+```bash
+# 端点通不通
+curl -s -o /dev/null -w "%{http_code}\n" \
+  -H "sec-fetch-site: same-origin" \
+  http://127.0.0.1:4145/bnntasks/handshake
+# 200 = 正常；404 = 插件没加载（检查 bundles 和 cordis.patch.yml）
+```
+
+---
 ### 3.5 写配置
 
 编辑 `{PROFILE_DIR}/cordis.patch.yml`，**追加**下面这段（不是覆盖整个文件）：
@@ -822,6 +889,8 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | `@zaofan/dsh-qqbot`（QQ 通道，第三方） | [zaofan-make/dsh-qqbot](https://github.com/zaofan-make/dsh-qqbot) | AFL-3.0 |
 | `dsh-bnnbotbox`（人格 + 记忆） | [Bnnforce/dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) | MIT |
 | `dsh-qqbot-bnn-custom`（群聊玩法） | [Bnnforce/dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | MIT |
+| `dsh-bnnrealme`（自治调度器，可选） | [Bnnforce/dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) | MIT |
+| `dsh-bnntasks-ui`（任务中心面板，可选） | [Bnnforce/dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) | MIT |
 
 ---
 
@@ -833,8 +902,10 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | Node.js | `24.18.0`（要求 ≥ 24.9.0） |
 | pnpm | `10.12.1`（要求 ≥ 9） |
 | `@zaofan/dsh-qqbot` | `1.13.47` |
-| `dsh-bnnbotbox` | `3.15.0` |
+| `dsh-bnnbotbox` | `3.16.0` |
 | `dsh-qqbot-bnn-custom` | `2.11.0` |
+| `dsh-bnnrealme` | `0.8.0` |
+| `dsh-bnntasks-ui` | `1.0.0` |
 
 ---
 

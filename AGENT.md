@@ -17,8 +17,9 @@
 | 组件 | 精确版本 | 安装命令 |
 |---|---|---|
 | `@zaofan/dsh-qqbot` | **1.13.47** | `pnpm add @zaofan/dsh-qqbot@1.13.47 --save-exact` |
-| `dsh-bnnbotbox` | **3.15.0** | 本地包 link（见 §4） |
+| `dsh-bnnbotbox` | **3.16.0** | 本地包 link（见 §4） |
 | `dsh-bnnrealme` | **0.8.0** | 本地包 link（见 §4，可选） |
+| `dsh-bnntasks-ui` | **1.0.0** | 本地包 link（见 §4，可选，任务中心面板） |
 | `bnn-custom` | **2.11.0** | 扩展包，目录名必须 `bnn-custom`（见 §5） |
 
 **禁止**：
