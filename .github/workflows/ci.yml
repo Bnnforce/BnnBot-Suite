@@ -147,3 +147,31 @@ jobs:
             exit 1
           fi
           echo "✅ 必需文件齐全"
+
+  version-consistency:
+    name: 版本号一致性（防漏改）
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # ★ 2026-12-05 新增：防「发版忘改组件版本」。
+      #   实测事故：manifest 写 1.13.39，README 写 1.13.42，install.sh 写 1.13.45，
+      #   真机跑 1.13.47 —— 四个数字各不相同，照文档装和跑脚本装出来版本不一样。
+      #   唯一真相 = manifest.components[].version，其余由脚本推平。
+      - name: 版本一致性
+        shell: bash
+        run: |
+          set -uo pipefail
+          node scripts/sync-version.mjs --check
+
+      - name: 提示修法
+        if: failure()
+        shell: bash
+        run: |
+          echo '::error::版本号不一致。本地跑 `node scripts/sync-version.mjs` 自动推平，然后提交。'

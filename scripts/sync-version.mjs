@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { componentVersionsOf, syncComponents } from './version-sync-components.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -45,6 +46,24 @@ if (!version) {
 
 const FILES = ['PROMPT.txt', 'README.md', 'INSTALL.md', 'checklist.md', 'AGENT.md'];
 
+/**
+ * ★ 2026-12-05：组件版本也纳入同步。
+ *
+ * 原来本脚本**只同步套组版本链接**，组件版本得手动改 —— 实测漏成四个数字不一样。
+ * 现在 manifest.components[].version 是唯一真相，文档里的版本位由 syncComponents 推平。
+ * 见 scripts/version-sync-components.mjs 顶部的完整说明。
+ */
+const COMPONENT_VERSIONS = componentVersionsOf(manifest);
+
+/** 已知旧组件版本池（守卫式替换用）。查不到就靠 ①② 两类精确替换。 */
+const OLD_COMPONENT_VERSIONS = [
+  '1.13.16', '1.13.20', '1.13.21', '1.13.23', '1.13.24', '1.13.25', '1.13.29',
+  '1.13.39', '1.13.40', '1.13.42', '1.13.45',
+  '3.10.0', '3.11.0', '3.12.0', '3.13.0', '3.14.0',
+  '2.4.0', '2.5.0', '2.6.0', '2.8.0', '2.8.1', '2.9.0', '2.10.0',
+  '0.3.2', '0.4.0', '0.5.0', '0.6.0', '0.7.0',
+];
+
 let changed = 0;
 const stale = [];
 
@@ -52,17 +71,28 @@ for (const name of FILES) {
   const p = join(ROOT, name);
   if (!existsSync(p)) continue;
   const before = readFileSync(p, 'utf8');
-  const after = before.replace(/releases\/download\/v[\d.]+\//g, `releases/download/v${version}/`);
+
+  // 第 1 轮：套组版本链接 releases/download/vX.Y.Z/
+  let after = before.replace(/releases\/download\/v[\d.]+\//g, `releases/download/v${version}/`);
+
+  // 第 2 轮：组件版本（qqbot / box / custom / realme）
+  const comp = syncComponents(after, COMPONENT_VERSIONS, OLD_COMPONENT_VERSIONS);
+  after = comp.text;
+
   if (after === before) continue;
 
   const olds = [...before.matchAll(/releases\/download\/(v[\d.]+)\//g)].map((m) => m[1]);
   const uniqueOlds = [...new Set(olds)].filter((v) => v !== `v${version}`);
   if (uniqueOlds.length) stale.push(`${name}: ${uniqueOlds.join(', ')} → v${version}`);
+  if (comp.changes.length) {
+    const uniq = [...new Set(comp.changes.map((c) => c.from + '→' + c.to))];
+    stale.push(`${name} 组件版本: ${uniq.slice(0, 4).join(', ')}${uniq.length > 4 ? ' …' : ''}`);
+  }
 
   changed += 1;
   if (CHECK) continue;
   writeFileSync(p, after);
-  console.log(`  ✅ ${name} → v${version}`);
+  console.log(`  ✅ ${name}${comp.changes.length ? `（组件版本 ${comp.changes.length} 处）` : ''}`);
 }
 
 if (CHECK) {
