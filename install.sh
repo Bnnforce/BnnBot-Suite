@@ -143,14 +143,111 @@ while [ $# -gt 0 ]; do
     --with-autopilot) BNN_WITH_AUTOPILOT=1; shift ;;
     --plugin-version) PINNED_QQBOT_VERSION="$2"; shift 2 ;;
     --no-config)  BNN_NO_CONFIG=1; shift ;;
-    *) shift ;;
+    # 2026-12-05 修：原来这里是 `*) shift ;;` —— 未知参数被静默忽略，
+    #   于是 `bash install.sh --help` 会**直接开始安装并改真实环境**（实测写 profile bundles）。
+    #   现在显式处理 --help/--version，其余未知的 - 开头参数报错退出。
+    --force-windows) FORCE_WINDOWS=1; shift ;;
+    --help|-h|--usage)
+      SHOW_HELP=1; shift ;;
+    --version)
+      SHOW_VERSION=1; shift ;;
+    *)
+      if [ "${1#-}" != "$1" ]; then
+        echo "❌ 未知选项：$1" >&2
+        echo "   看帮助：bash install.sh --help" >&2
+        exit 2
+      fi
+      shift ;;
   esac
 done
+
+# ── --help / --version 在解析完之后处理（不进入安装流程）──
+if [ "${SHOW_VERSION:-0}" = "1" ]; then
+  echo "BnnBot Suite install.sh（版本见 manifest.json 的 version 字段）"
+  exit 0
+fi
+if [ "${SHOW_HELP:-0}" = "1" ]; then
+  cat <<'USAGE'
+BnnBot 套组 · 一键安装
+
+用法：
+  bash install.sh [选项]
+
+常用选项：
+  --yes, -y                尽量不交互（凭证仍需提供）
+  --workspace <路径>        工作区（默认 $HOME/bnnbot，安卓常见 /sdcard/DSH）
+  --data-root <路径>        qqbot 数据根（默认 {工作区}/Bot/dshqqbot）
+  --profile <名字>          DSH profile（默认 $DSH_PROFILE 或 web）
+  --app-id <AppID>          QQ 机器人 AppID
+  --app-secret <Secret>     QQ 机器人 AppSecret
+  --owner-openid <id>       主人 openid
+  --skip-ext                不装玩法扩展包 bnn-custom
+  --skip-meme               不装梗指南 dsh-memewiki
+  --with-autopilot          装自治调度器 dsh-bnnrealme（需 root，有风险）
+  --no-config               只装不改配置
+  --no-patch                跳过上游修复校验
+  --plugin-version <x.y.z>  覆盖钉死的通道版本
+  --latest-plugin           装通道最新版（自担风险）
+  --help, -h                显示这份帮助
+
+退出码：0 成功 / 1 某步失败 / 2 参数错误
+USAGE
+  exit 0
+fi
 
 hr
 printf "${BOLD}BnnBot 套组 · 一键安装${N}\n"
 hr
 
+
+# ══════════════════════════════════════════════════════════════════════════
+# ★★ 2026-12-05 新增：平台检测
+#
+#   本脚本是 bash 写的，依赖 GNU/coreutils 的若干命令（tar --exclude、sed -i 等）。
+#   三类环境行为不同，必须先探明再继续，否则会装到一半炸：
+#     · Android/Termux  —— 主目标，busybox + toybox，tar 支持 --exclude
+#     · Linux/macOS      —— 完全支持
+#     · Windows          —— **没有原生 bash**。只有 Git Bash / WSL / MSYS2 能跑。
+#       其中 Git Bash 的 tar 是 bsdtar，`--exclude='x'` 语法不同（要 --exclude x），
+#       且路径会出现 C:\ 反斜杠混入 —— 必须显式提示用户。
+# ══════════════════════════════════════════════════════════════════════════
+# 套组版本（用于拼文档链接）。读不到就用 latest 兜底。
+# 脚本自身所在目录（Bash 3.2+，Android/macOS 都支持）
+_SCRIPT_HOME="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo '.')"
+SUITE_VERSION="$(node -e "try{console.log(require(process.argv[1]).version||'latest')}catch{console.log('latest')}" "$_SCRIPT_HOME/manifest.json" 2>/dev/null || echo 'latest')"
+
+PLATFORM="unknown"
+case "$(uname -s 2>/dev/null || echo unknown)" in
+  Linux)
+    if [ -n "${ANDROID_ROOT:-}${ANDROID_DATA:-}" ] || [ -d /system/app ] || command -v termux-info >/dev/null 2>&1; then
+      PLATFORM="android"
+    else
+      PLATFORM="linux"
+    fi
+    ;;
+  Darwin) PLATFORM="macos" ;;
+  MINGW*|MSYS*|CYGWIN*) PLATFORM="windows" ;;
+  *) PLATFORM="unknown" ;;
+esac
+
+if [ "$PLATFORM" = "windows" ]; then
+  err "检测到 Windows 环境（Git Bash / MSYS2 / Cygwin）。"
+  err ""
+  err "本套组的一键安装脚本**只在 Linux / macOS / Android(Termux) 上验证过**。"
+  err "Windows 下请改用 WSL2（推荐）或手动按文档安装："
+  err "  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v${SUITE_VERSION}/INSTALL.md"
+  err ""
+  err "已知 Windows 差异："
+  err "  · Git Bash 的 tar 是 bsdtar，--exclude='.git' 写成 --exclude=.git"
+  err "  · 路径出现 C:\\ 反斜杠时 pnpm link 会失败"
+  err "  · Windows 需要 Node >= 24.9.0（与 Linux 相同），pnpm 用 corepack enable 装"
+  err ""
+  err "如确要在此环境继续试装，加 --force-windows（后果自负）。"
+  if [ "${FORCE_WINDOWS:-0}" != "1" ]; then exit 2; fi
+  warn "已加 --force-windows，继续（可能中途失败）"
+fi
+ok "平台：$PLATFORM（$(uname -s 2>/dev/null) / $(uname -m 2>/dev/null)）"
+export BNN_PLATFORM="$PLATFORM"
 # ══════════════════════════════════════════════════════════════════════════
 # ⓪ 环境检查
 # ══════════════════════════════════════════════════════════════════════════
@@ -278,6 +375,40 @@ else
 fi
 
 # ══════════════════════════════════════════════════════════════════════════
+
+  # ══════════════════════════════════════════════════════════════════════
+  # ★★ 2026-12-05 新增 ②e：打已知的上游补丁（固化，不再靠人手打）
+  #
+  #   原来 `patches/apply-contextless-smart.mjs` 只存在于本地，install.sh 完全不知道 ——
+  #   新机器装完就带着 contextlessSmart 的 bug（全局开关被会话默认值遮蔽，
+  #   智能上下文永远启用不了），而且**没有任何提示**。
+  #
+  #   现在：装完通道就跑一次补丁脚本。它自己会判断：
+  #     · 已打过        → 跳过
+  #     · 上游已修      → 跳过并提示可以删补丁
+  #     · 未打且仍有 bug → 打上
+  #   `--no-patch` 可跳过整步。
+  # ══════════════════════════════════════════════════════════════════════
+  if [ "${BNN_NO_PATCH:-0}" = "1" ]; then
+    warn "跳过上游补丁（--no-patch）"
+  else
+    _PATCH_SCRIPT="$_SCRIPT_HOME/patches/apply-contextless-smart.mjs"
+    if [ -f "$_PATCH_SCRIPT" ]; then
+      info "②e 打已知上游补丁…"
+      if ( cd "$PROFILE_DIR" && QQBOT_PLUGIN_DIR="$QDIR" node "$_PATCH_SCRIPT" --check >/dev/null 2>&1 ); then
+        ok "补丁已在位（contextlessSmart）"
+      else
+        if ( cd "$PROFILE_DIR" && QQBOT_PLUGIN_DIR="$QDIR" node "$_PATCH_SCRIPT" 2>&1 | tail -3 ); then
+          ok "已打补丁：contextlessSmart 全局开关"
+        else
+          warn "补丁失败（不影响主体功能，但智能上下文可能不生效）"
+        fi
+      fi
+    else
+      warn "找不到 patches/apply-contextless-smart.mjs（跳过补丁）"
+    fi
+  fi
+
 # ②b 校验上游修复到位（1.13.25 起：补丁已上游化，不再打补丁）
 #
 # 历史：1.13.20 时代这里有 4 个本地 dist 补丁（卡片点击者身份、图片表情、

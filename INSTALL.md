@@ -49,6 +49,31 @@ https://github.com/Bnnforce/BnnBot-Suite/releases/download/v2.9.0/verify.sh
 
 这一步只做一件事：看清楚你手上这个环境到底够不够用。**不够就先停**，别硬装。
 
+### 0.0 平台支持矩阵（★ 2026-12-05 新增）
+
+**`install.sh` 是 bash 脚本，不是跨平台的。** 先对号入座：
+
+| 平台 | 一键脚本 | 说明 |
+|---|---|---|
+| **Android / Termux** | ✅ **完整支持** | 主目标平台。busybox + toybox，脚本里所有命令都验过 |
+| **Linux** | ✅ **完整支持** | Ubuntu / Debian / Arch 均可 |
+| **macOS** | ✅ **支持** | BSD tar 的 `--exclude` 语法与 GNU 一致，实测可用 |
+| **Windows** | ❌ **不支持** | 见下 |
+
+#### Windows 怎么办
+
+**没有原生 bash。** 只有这三种方式能跑，**优先级从高到低**：
+
+1. **WSL2（强烈推荐）** —— 装 Ubuntu，然后在 WSL 里跑 `bash install.sh`，行为和 Linux 完全一致
+2. **Git Bash / MSYS2 / Cygwin** —— 可以跑，但有已知差异：
+   - `tar` 是 bsdtar，`--exclude='.git'` 要写成 `--exclude=.git`
+   - 路径出现 `C:\` 反斜杠时 `pnpm link` 会失败
+   - 需要 `--force-windows` 才允许继续（脚本会先警告）
+3. **手动安装** —— 按本文件第 3 步一步步来，不用脚本
+
+> ⚠️ 脚本检测到 Windows（`uname` 是 `MINGW*`/`MSYS*`/`CYGWIN*`）会**直接退出并说明原因**，
+> 不会装到一半才炸。确要在该环境试装请加 `--force-windows`。
+
 ### 0.1 查 Node 版本
 
 ```bash

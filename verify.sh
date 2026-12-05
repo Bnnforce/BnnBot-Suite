@@ -17,6 +17,9 @@ set -uo pipefail
 #   现在与 install.sh 的 PINNED_QQBOT_VERSION 保持同一来源。
 PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.47}"
 
+# 脚本自身所在目录（Bash 3.2+；用于找 patches/ 和 manifest.json）
+_SCRIPT_HOME="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo '.')"
+
 if [ -t 1 ]; then
   R='\033[31m'; G='\033[32m'; Y='\033[33m'; B='\033[36m'; N=''; BOLD='\033[1m'
 else
@@ -229,6 +232,21 @@ if [ -f "$DL" ]; then
   [ "${RECENT:-0}" -eq 0 ] && vok "出站投递近期无失败" || vwarn "出站日志有 $RECENT 条失败（可能是平台主动消息限制）"
 fi
 
+
+# ── 上游补丁 ──────────────────────────────────────────────
+# ★ 2026-12-05 新增：检查 contextlessSmart 补丁是否在。
+#   这个 bug 上游还没修（PR #123 待合并），不打补丁 = 智能上下文永远启用不了。
+#   上游合并后本项自动变成「上游已修，无需补丁」（不算失败）。
+_PATCH="$_SCRIPT_HOME/patches/apply-contextless-smart.mjs"
+if [ -f "$_PATCH" ]; then
+  if QQBOT_PLUGIN_DIR="$PROFILE_DIR/node_modules/@zaofan/dsh-qqbot" node "$_PATCH" --check >/dev/null 2>&1; then
+    vok "上游补丁在位（contextlessSmart）"
+  else
+    vwarn "上游补丁未打 —— 智能上下文不会生效。修法：node patches/apply-contextless-smart.mjs"
+  fi
+else
+  vwarn "找不到 patches/apply-contextless-smart.mjs"
+fi
 # ── 汇总 ──────────────────────────────────────────────────
 printf "\n${BOLD}═══════════════════════════${N}\n"
 printf "${BOLD}通过 %d / 警告 %d / 失败 %d${N}\n" "$PASS" "$WARN" "$FAIL"
