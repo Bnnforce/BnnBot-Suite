@@ -60,7 +60,7 @@ custom 2.11.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结
 ### 3.1 只装人格 + 记忆（不装玩法）
 
 ```
-同上，但跳过扩展包 bnn-custom。只装 @zaofan/dsh-qqbot@1.13.47 和 dsh-bnnbotbox@3.17.0。
+同上，但跳过扩展包 bnn-custom。只装 @zaofan/dsh-qqbot@1.13.48 和 dsh-bnnbotbox@3.18.0。
 ```
 
 ### 3.2 加上自治调度器

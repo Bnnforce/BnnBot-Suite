@@ -312,7 +312,7 @@ cd "{PROFILE_DIR}"
 **再装通道插件：**
 
 ```bash
-pnpm add @zaofan/dsh-qqbot@1.13.47
+pnpm add @zaofan/dsh-qqbot@1.13.48
 ```
 
 这条会从 npm 下载 QQ 通道插件，装进当前 profile 的 `node_modules`。
@@ -346,7 +346,7 @@ node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/packa
 
 ```bash
 cd "{PROFILE_DIR}"
-pnpm add @zaofan/dsh-qqbot@1.13.47 --save-exact
+pnpm add @zaofan/dsh-qqbot@1.13.48 --save-exact
 ```
 
 `--save-exact` 会把这个精确版本写进 `package.json`，
@@ -901,8 +901,8 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | DSH | `0.2.2-rc.3` |
 | Node.js | `24.18.0`（要求 ≥ 24.9.0） |
 | pnpm | `10.12.1`（要求 ≥ 9） |
-| `@zaofan/dsh-qqbot` | `1.13.47` |
-| `dsh-bnnbotbox` | `3.17.0` |
+| `@zaofan/dsh-qqbot` | `1.13.48` |
+| `dsh-bnnbotbox` | `3.18.0` |
 | `dsh-qqbot-bnn-custom` | `2.11.0` |
 | `dsh-bnnrealme` | `0.8.0` |
 | `dsh-bnntasks-ui` | `1.0.0` |

@@ -176,7 +176,7 @@ bash verify.sh --workspace /sdcard/DSH
 | **pnpm** | `>= 9` | 必须（npm 装 link 依赖会出问题） |
 | `@zaofan/dsh-qqbot` | **`1.13.47`（钉死）** | ⚠️ 必须精确版本。上游只给下限没上限；1.13.25 起我们的修复已进上游，不再需要补丁 |
 | 上游修复校验 | **6 项**（查功能代码） | install.sh / verify.sh 校验它们没被上游回退 |
-| `dsh-bnnbotbox` | `3.17.0` | 含设置面板 5 处修复 + L1 总开关 |
+| `dsh-bnnbotbox` | `3.18.0` | 含设置面板 5 处修复 + L1 总开关 |
 | `dsh-qqbot-bnn-custom` | `2.11.0` | 含自主方向卡 + 任务中心三层总闸 |
 | `dsh-bnnrealme`（可选） | `0.8.0` | 自治调度器，默认不装 |
 | `dsh-bnntasks-ui`（可选） | `1.0.0` | **任务中心管理面板**。可视化调三层开关，独立插件不受业务开关影响 |
