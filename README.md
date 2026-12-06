@@ -225,3 +225,9 @@ bash verify.sh --workspace /sdcard/DSH
 | 「会自己找素材」 | 不会。曲库/美图库要你自己放 |
 | 「装上就有很多人格」 | 只自带**一个最小人格**（小忆）。想要别人格要自己写 |
 | 「它是免费云服务」 | 不是。你自己部署、自己付模型费 |
+
+## 问题反馈
+
+发现 bug 或有建议，请提 Issue：
+
+<https://github.com/Bnnforce/BnnBot-Suite/issues>
