@@ -1,5 +1,10 @@
 # BnnBot 套组
 
+![version](https://img.shields.io/badge/version-3.0.0-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+![components](https://img.shields.io/badge/components-5-blueviolet)
+
+
 > 一个能被 AI 读懂、也能照着一步步做完的**部署总入口**。
 >
 > 想把 BnnBot 装到自己手机上跑起来？**从这里开始，按顺序读四篇文档就行。**
