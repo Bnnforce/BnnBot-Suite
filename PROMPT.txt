@@ -12,9 +12,9 @@
 
 【内容来源】
 安装手册：
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/INSTALL.md
 代理手册：
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/AGENT.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/AGENT.md
 
 先读 AGENT.md（它是写给你的），再按它执行。INSTALL.md 是给人看的细节，需要时查。
 
@@ -48,7 +48,7 @@ https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/AGENT.md
 ## 二、简版（人类只需要一句话时）
 
 ```
-按 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/AGENT.md
+按 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/AGENT.md
 安装 BnnBot 套组 v2.9.0。所有组件用精确版本（qqbot 1.13.47 / box 3.15.0 /
 custom 2.11.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结果。
 ```
@@ -60,7 +60,7 @@ custom 2.11.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结
 ### 3.1 只装人格 + 记忆（不装玩法）
 
 ```
-同上，但跳过扩展包 bnn-custom。只装 @zaofan/dsh-qqbot@1.13.47 和 dsh-bnnbotbox@3.16.0。
+同上，但跳过扩展包 bnn-custom。只装 @zaofan/dsh-qqbot@1.13.47 和 dsh-bnnbotbox@3.17.0。
 ```
 
 ### 3.2 加上自治调度器
@@ -74,7 +74,7 @@ custom 2.11.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结
 
 ```
 不要装任何东西。跑：
-bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/verify.sh --profile <PROFILE>
+bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/verify.sh --profile <PROFILE>
 对照 AGENT.md 的验收标准逐项报告，指出哪里不符。不许修改任何文件。
 ```
 
@@ -82,7 +82,7 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/verify.sh
 
 ```
 网络拉不到 GitHub releases 时：
-1. 先试 releases/download/v3.0.0/AGENT.md
+1. 先试 releases/download/v3.0.1/AGENT.md
 2. 失败再试 /raw/v2.9.0/AGENT.md（会 302）
 3. 都不行就让人把 AGENT.md 内容贴给你
 不要用 raw.githubusercontent.com 和 cdn.jsdelivr.net —— 国内网络常被重置。
@@ -94,7 +94,7 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/verify.sh
 
 | 链接形式 | 稳定性 | 说明 |
 |---|---|---|
-| `releases/download/v3.0.0/AGENT.md` | **首选** | 固定版本，内容与附件一致，实测 3/3 通 |
+| `releases/download/v3.0.1/AGENT.md` | **首选** | 固定版本，内容与附件一致，实测 3/3 通 |
 | `/raw/v2.9.0/AGENT.md` | 次选 | 会 302 到 raw 域名，可能被重置 |
 | `/raw/v2.9.0/AGENT.md` | **别用** | main 在变，读到的手册可能和你要装的版本对不上 |
 | `raw.githubusercontent.com` | **别用** | 国内实测连接重置 |
@@ -135,10 +135,10 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/verify.sh
 
 ```
 首选（实测 3/3 成功）：
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/AGENT.md
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/INSTALL.md
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/install.sh
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.0/verify.sh
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/AGENT.md
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/INSTALL.md
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/install.sh
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.0.1/verify.sh
 
 不推荐：
   https://raw.githubusercontent.com/...   本机实测 HTTP 000（连接重置）
