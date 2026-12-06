@@ -1,7 +1,7 @@
 {
   "suite": "BnnBot-Suite",
   "title": "BnnBot 套组",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "updated": "2026-12-06",
   "description": "QQ 机器人「人格 + 记忆 + 玩法」的部署总入口",
   "license": "MIT",
@@ -62,7 +62,7 @@
       },
       "pinned": "1.13.47",
       "note": "1.13.25 已合并我们提交的 5 个修复（PR #88）；本地 dist 补丁全部退役，install.sh 只校验功能代码。",
-      "version": "1.13.47"
+      "version": "1.13.48"
     },
     {
       "id": "bnnbotbox",
@@ -94,7 +94,7 @@
           "note": "该行由插件自带 bundle patch 自动插入；这里只覆盖 config，绝不能写成 insert"
         }
       ],
-      "version": "3.17.0"
+      "version": "3.18.0"
     },
     {
       "id": "bnn-custom",
