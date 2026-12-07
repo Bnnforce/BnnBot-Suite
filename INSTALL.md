@@ -20,14 +20,14 @@
 安装手册：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.1.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/INSTALL.md
 ```
 
 同一个目录下还有两个可执行脚本：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.1.0/install.sh
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.1.0/verify.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/verify.sh
 ```
 
 ⚠️ **别用 `raw.githubusercontent.com`。** 本机实测这个域名会连接重置（HTTP 000），
@@ -193,7 +193,7 @@ echo "DSH_PROFILE_DIR=$DSH_PROFILE_DIR"
 
 ## 第 1.5 步：上游修复校验（脚本会自动做）
 
-> **从本版起没有补丁了。** 我们提交的 5 个修复已经被上游合并（PR #88，进 `1.13.47`），
+> **从本版起没有补丁了。** 我们提交的 5 个修复已经被上游合并（PR #88，进 `1.13.48`），
 > 所以 `patches/` 目录已经删了，`install.sh` 改成**校验这些修复还在不在**。
 
 它查的是功能代码本身，不是查我们自己的注释标记。一共 6 项：
@@ -316,7 +316,7 @@ pnpm add @zaofan/dsh-qqbot@1.13.48
 ```
 
 这条会从 npm 下载 QQ 通道插件，装进当前 profile 的 `node_modules`。
-`@1.13.47` 就是钉死的版本号，后面不要加 `^`，也不要图省事写成 `latest`。
+`@1.13.48` 就是钉死的版本号，后面不要加 `^`，也不要图省事写成 `latest`。
 
 > ⚠️ **必须钉版本，不要装最新版。**
 >
@@ -328,7 +328,7 @@ pnpm add @zaofan/dsh-qqbot@1.13.48
 > | 改了本套组打过补丁的 4 个 dist 文件 | 补丁冲突，相关功能**静默失效** |
 > | `outboundLastCtxFallback` 默认改为 `false`（拒发） | 扩展包 `outbound/60-split-bubbles` 里不传 target 的 `ctx.send()` **全部失败** ⇒ 多段回复只有第一段能发出去 |
 >
-> **为什么不写成 `^1.13.47`**：`^` 允许自动升到更高的小版本，
+> **为什么不写成 `^1.13.48`**：`^` 允许自动升到更高的小版本，
 > 而上面两个坑（契约变化、默认值变化）都是随小版本悄悄进来的。
 >
 > 想用最新版：风险自己扛，装完必须看 `verify.sh` 的 `compat` 结果。
@@ -340,7 +340,7 @@ node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/packa
 ```
 
 这条直接读装好的那个包里的 `package.json`，把版本号打出来。
-**必须完全等于 `1.13.47`**，差一个补丁号都不算过。
+**必须完全等于 `1.13.48`**，差一个补丁号都不算过。
 
 **如果装成了别的版本**（pnpm 按老范围给你解了）：
 
@@ -690,6 +690,84 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 # 200 = 正常；404 = 插件没加载（检查 bundles 和 cordis.patch.yml）
 ```
 
+### 3.4c 装状态中心 `dsh-bnnstatus-ui`（可选）
+
+> **这一步可以跳过。** 不装的话所有功能照常在跑，只是出了问题只能翻日志文件。
+
+#### 它能做什么
+
+在 DSH 设置页加一页「状态中心」，8 个页签一口气看全 5 个插件的情况：
+
+| 页签 | 看什么 |
+|---|---|
+| 总览 | 健康灯 + 插件/任务/钩子/日志四类计数 |
+| 插件 | 已装插件列表 → 展开看它名下的任务 |
+| 任务 | 逾期 / 该跑 / 正常 / 从未执行 / 已禁用 |
+| 钩子 | 任务中心注册的 / 事件型 / 基础设施 / 需确认 |
+| 日志 | 按目录分组，红点=有错误行，点开看尾部 |
+| 流水 | 今日执行记录，点格子筛选 ok/skip/fail |
+| 诊断 | 137 个测试清单，点「运行」直接跑 |
+| 维护 | 5 项常见问题检测 + 一键修复 |
+
+#### 装法
+
+```bash
+cd {SRC_DIR}
+git clone --depth 1 https://github.com/Bnnforce/dsh-bnnstatus-ui.git
+cd "{PROFILE_DIR}"
+pnpm add "link:{SRC_DIR}/dsh-bnnstatus-ui"
+```
+
+**必须登记进 bundles**（只 add 不登记 = 装上但完全不加载，且不报错）：
+
+```bash
+node -e "
+  const fs=require('fs');
+  const j=JSON.parse(fs.readFileSync('package.json','utf8'));
+  if(!j.dsh.profile.bundles.includes('dsh-bnnstatus-ui'))
+    j.dsh.profile.bundles.push('dsh-bnnstatus-ui');
+  fs.writeFileSync('package.json', JSON.stringify(j,null,2)+'\n');
+  console.log('已登记');
+"
+```
+
+`cordis.patch.yml` 加一段（同样是 `insert:`）：
+
+```yaml
+- insert:
+    - id: bnnstatus-ui
+      name: dsh-bnnstatus-ui
+```
+
+重启 DSH，设置页应出现「状态中心」。
+
+#### 验证
+
+```bash
+# 端点通不通（需要 token，从 handshake 拿）
+curl -s -H "sec-fetch-site: same-origin" \
+  http://127.0.0.1:4145/bnnstatus/handshake
+# 返回 {"ok":true,"token":"..."} = 正常
+# 404 = 插件没加载（检查 bundles 和 cordis.patch.yml）
+```
+
+#### ⚠️ 它的写面
+
+维护中心的「修复」会**删临时文件**（任务租约残留、测试残留、缓存快照）。
+这些都是非业务数据，但删除不可逆。
+
+**建议先预览再执行**：
+
+```bash
+curl -s -X POST -H "content-type: application/json" \
+  -H "x-bnnstatus-token: <token>" \
+  -d '{"id":"all","dryRun":true}' \
+  http://127.0.0.1:4145/bnnstatus/repair
+# wouldFix = 会删几项；fixed 恒为 0 = 没动磁盘
+```
+
+确认无误后去掉 `dryRun` 再执行。
+
 ---
 ### 3.5 写配置
 
@@ -891,6 +969,7 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | `dsh-qqbot-bnn-custom`（群聊玩法） | [Bnnforce/dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | MIT |
 | `dsh-bnnrealme`（自治调度器，可选） | [Bnnforce/dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) | MIT |
 | `dsh-bnntasks-ui`（任务中心面板，可选） | [Bnnforce/dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) | MIT |
+| `dsh-bnnstatus-ui`（状态中心，可选） | [Bnnforce/dsh-bnnstatus-ui](https://github.com/Bnnforce/dsh-bnnstatus-ui) | MIT |
 
 ---
 
@@ -903,9 +982,10 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | pnpm | `10.12.1`（要求 ≥ 9） |
 | `@zaofan/dsh-qqbot` | `1.13.48` |
 | `dsh-bnnbotbox` | `3.18.0` |
-| `dsh-qqbot-bnn-custom` | `2.11.0` |
+| `dsh-qqbot-bnn-custom` | `2.12.0` |
 | `dsh-bnnrealme` | `0.8.0` |
 | `dsh-bnntasks-ui` | `1.0.0` |
+| `dsh-bnnstatus-ui` | `1.1.0` |
 
 ---
 

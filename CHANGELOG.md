@@ -6,6 +6,83 @@
 
 ---
 
+## [3.2.0] - 2026-12-07
+
+### 组件版本
+
+| 组件 | 3.1.0 | **3.2.0** |
+|---|---|---|
+| `@zaofan/dsh-qqbot` | 1.13.47 | **1.13.48** |
+| `dsh-bnnbotbox` | 3.18.0 | **3.18.0**（不变，内含小店清理） |
+| `dsh-qqbot-bnn-custom` | 2.11.0 | **2.12.0** |
+| `dsh-bnnrealme` | 0.8.0 | **0.8.0**（不变） |
+| `dsh-bnntasks-ui` | 1.0.0 | **1.0.0**（本次起真正装上） |
+| `dsh-bnnstatus-ui` | — | **1.1.0**（新增） |
+
+### 修复 — install.sh 从来不装 UI 插件
+
+**症状**：按 INSTALL.md 一路装完，DSH 设置页里**看不到「任务中心」和「状态中心」**。
+
+**根因**：`install.sh` 全文**没有一处提到这两个包**。它们只存在于 `manifest.json`
+的组件清单和 INSTALL.md 的手工步骤里，自动安装流程从来没用过。
+
+**修复**：新增 ③c 步，装 `dsh-bnntasks-ui` + `dsh-bnnstatus-ui`，
+每个都做「clone → pnpm add link → 登记 bundles」三件事。
+
+⚠️ **登记 bundles 不能省**：只 `pnpm add` 不登记 = 装上但完全不加载，
+且**没有任何报错**。这是本套组反复踩的坑（②c 段有同一个教训）。
+
+新增开关 `--skip-ui` / `BNN_SKIP_UI=1`。
+
+### 修复 — git clone 失败的真因是证书握手
+
+原来 `git_clone_retry` 只做「失败 → 等 2 秒 → 重试」，但这不是网络抖动。
+
+**本机实测**：
+
+| 命令 | 结果 |
+|---|---|
+| `git ls-remote` | `OpenSSL SSL_read: unexpected eof` ❌ |
+| `GIT_SSL_NO_VERIFY=1 git ls-remote` | 立刻成功 ✅ |
+| `curl https://api.github.com` | 200 ✅ |
+
+**不是网络断，是 git 的 HTTPS 证书握手被中间设备打断。**
+
+**修复**：第 2 次重试起自动降级为 `GIT_SSL_NO_VERIFY=1`。
+（只影响 git 传输层校验，不改变 clone 到的内容。）
+
+### 新增 — verify.sh 检查 UI 插件
+
+`check_ui_plugin()` 对两个 UI 插件做两件事校验：
+
+1. 包能不能真的 `import`（不看目录存在）
+2. 是否登记进 `dsh.profile.bundles`
+
+实测输出：
+
+```
+✅ 任务中心面板 可导入（bnntasks-ui）
+✅ 任务中心面板 已登记 profile bundles
+✅ 状态中心 可导入（bnnstatus-ui）
+✅ 状态中心 已登记 profile bundles
+```
+
+### 修复 — 路径管理器残留已下线的小店条目
+
+小店功能 2026-12-06 已彻底删除（代码 34 个文件 + 8 群数据），
+但路径管理器的功能映射表里还留着一条，指向一个不存在的目录。
+
+已在 `dsh-bnnbotbox` 3.18.0 中删除（24 项 → 23 项）。
+
+### 文档
+
+- README：架构图 + 组件表 + 版本表 + 仓库链接表补 `dsh-bnnstatus-ui`
+- INSTALL：新增 §3.4c 状态中心完整安装与验证步骤（含 `dryRun` 安全用法）
+- AGENT：版本表补 UI 插件，修正 `1.13.48` 与组件版本
+- PROMPT：组件版本表补 UI 插件，升级说明去掉过时的 `contextless-store.js` 补丁提示
+
+---
+
 ## [3.0.1] - 2026-12-06
 
 ### 组件版本

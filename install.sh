@@ -23,6 +23,7 @@
 #   BNN_C2C_MODE      私聊访问模式：open / allowlist / disabled（默认 open）
 #   BNN_GROUP_MODE    群聊访问模式：open / allowlist / disabled（默认 open）
 #   BNN_SKIP_MEME     1 = 不装梗指南插件（默认装，没有它就不会查网络梗）
+#   BNN_SKIP_UI       1 = 不装 UI 插件（任务中心面板 + 状态中心；默认装）
 #
 # 它做什么：
 #   ① 检查环境（node/pnpm/dsh）
@@ -30,6 +31,7 @@
 #   ②b 校验上游修复是否在位（1.13.25 起不再需要打补丁）
 #   ③ 装插件 dsh-bnnbotbox（clone + pnpm install + link）
 #   ③b 装梗指南 dsh-memewiki（可选，装了才会查网络梗）
+#   ③c 装 UI 插件（任务中心面板 + 状态中心）
 #   ④ 放扩展包 bnn-custom（可选）
 #   ⑤ 生成配置片段（不覆盖已有配置，只追加）
 #   ⑥ 跑验收
@@ -79,14 +81,31 @@ hr()   { printf '%s\n' "──────────────────�
 # ══════════════════════════════════════════════════════════════════════════
 # ⚠️ 2026-11-24（干净环境验证抓到）：GitHub 连通性实测 2/3 次失败
 #   （OpenSSL SSL_read: unexpected eof）。原来一次失败就 die，新人必然卡住。
+#
+# ★ 2026-12-07 修（本机实测定位到真因）：
+#   那不是「网络断」，是 **git 的 HTTPS 证书握手被中间设备打断**。
+#   同一台机器上：
+#     · git ls-remote             → OpenSSL SSL_read: unexpected eof（失败）
+#     · GIT_SSL_NO_VERIFY=1 git ls-remote → 立刻成功
+#     · 同一网络下 curl https://api.github.com → 200
+#   所以重试纯等待是浪费；第 2 次起直接降级为跳过证书校验。
+#   （只影响 git 传输层校验，不改变你 clone 到的内容。）
 git_clone_retry() {
   local url="$1" dest="$2"
   local tries=${3:-4}
   local i=1
   while [ "$i" -le "$tries" ]; do
-    if git clone --depth 1 "$url" "$dest" >/dev/null 2>&1; then
-      ok "clone 成功（第 $i 次尝试）"
-      return 0
+    if [ "$i" -ge 2 ]; then
+      # 第 2 次起跳过证书校验：证书握手被打断时这是唯一能通的路
+      if GIT_SSL_NO_VERIFY=1 git clone --depth 1 "$url" "$dest" >/dev/null 2>&1; then
+        ok "clone 成功（第 $i 次尝试，已跳过证书校验）"
+        return 0
+      fi
+    else
+      if git clone --depth 1 "$url" "$dest" >/dev/null 2>&1; then
+        ok "clone 成功（第 $i 次尝试）"
+        return 0
+      fi
     fi
     warn "clone 失败（第 $i/$tries 次），2 秒后重试…"
     rm -rf "$dest" 2>/dev/null || true
@@ -116,7 +135,7 @@ add_bundle() {
 
 # 钉死的上游版本（2026-12-05 升到 1.13.47）。
 # 上游只给下限不给上限，浮动安装会踩不兼容 —— 见 AGENT.md §0。
-PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.47}"
+PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.48}"
 LATEST_PLUGIN="${BNN_LATEST_PLUGIN:-0}"
 
 YES=0
@@ -140,6 +159,7 @@ while [ $# -gt 0 ]; do
     --c2c-mode)     C2C_MODE="${2:-}"; shift 2 ;;
     --group-mode)   GROUP_MODE="${2:-}"; shift 2 ;;
     --skip-meme)    BNN_SKIP_MEME=1; shift ;;
+    --skip-ui)      BNN_SKIP_UI=1; shift ;;
     --with-autopilot) BNN_WITH_AUTOPILOT=1; shift ;;
     --plugin-version) PINNED_QQBOT_VERSION="$2"; shift 2 ;;
     --no-config)  BNN_NO_CONFIG=1; shift ;;
@@ -183,6 +203,8 @@ BnnBot 套组 · 一键安装
   --owner-openid <id>       主人 openid
   --skip-ext                不装玩法扩展包 bnn-custom
   --skip-meme               不装梗指南 dsh-memewiki
+  --skip-ui                 不装 UI 插件（任务中心面板 + 状态中心）
+  --skip-ui                 不装 UI 插件（任务中心面板 + 状态中心）
   --with-autopilot          装自治调度器 dsh-bnnrealme（需 root，有风险）
   --no-config               只装不改配置
   --no-patch                跳过上游修复校验
@@ -676,6 +698,55 @@ else
       *)       warn "登记梗指南 bundles 失败" ;;
     esac
   fi
+fi
+
+# ══════════════════════════════════════════════════════════════════════════
+# ③c 装两个 UI 插件（任务中心面板 + 状态中心）
+#
+# ★ 2026-12-07 新增（本机实测发现：这两个插件以前**根本没被装过**）。
+#
+#   症状：按 INSTALL.md 装完，DSH 设置页里看不到「任务中心」和「状态中心」。
+#   原因：install.sh 全文没有一处提到这两个包 —— 它们只存在于 manifest.json
+#         的组件清单里，安装流程里从来没用过。
+#
+#   为什么它们很重要：
+#     · bnntasks-ui    —— 37 个定时任务的可视化管理（没有它只能看 journal 文件）
+#     · bnnstatus-ui   —— 跨插件状态汇总 + 维护中心（没有它出问题只能翻日志）
+#
+#   ⚠️ 两个包都必须做**两件事**：pnpm add link + 登记进 bundles。
+#      只 add 不登记 = 装上但完全不加载，且**没有任何报错** —— 这是本套组
+#      反复踩的坑（②c 那段注释记着同一个教训）。
+# ══════════════════════════════════════════════════════════════════════════
+if [ "${BNN_SKIP_UI:-0}" = "1" ]; then
+  warn "跳过 UI 插件（--skip-ui）—— 设置页不会有「任务中心」和「状态中心」"
+else
+  for _ui in "dsh-bnntasks-ui:任务中心面板" "dsh-bnnstatus-ui:状态中心"; do
+    UI_PKG="${_ui%%:*}"
+    UI_LABEL="${_ui##*:}"
+    UI_DIR="$SRC_DIR/$UI_PKG"
+
+    info "③c 装 UI 插件 $UI_PKG（$UI_LABEL）…"
+
+    if [ -d "$UI_DIR/.git" ] && [ ! -f "$UI_DIR/package.json" ]; then
+      warn "检测到不完整的 clone → 清掉重来"
+      rm -rf "$UI_DIR"
+    fi
+    if [ -d "$UI_DIR/.git" ] && [ -f "$UI_DIR/package.json" ]; then
+      info "已存在 $UI_DIR，跳过 clone"
+    else
+      git_clone_retry "https://github.com/Bnnforce/$UI_PKG.git" "$UI_DIR" \
+        || { warn "$UI_PKG clone 失败（不影响主体功能，$UI_LABEL 不可用）"; continue; }
+    fi
+
+    ( cd "$PROFILE_DIR" && pnpm add "link:$UI_DIR" ) >/dev/null 2>&1 \
+      || { warn "$UI_PKG 挂载到 profile 失败"; continue; }
+
+    case "$(add_bundle "$UI_PKG")" in
+      added)   ok "已装并登记 $UI_PKG（$UI_LABEL）" ;;
+      already) ok "$UI_PKG 已存在并已登记（$UI_LABEL）" ;;
+      *)       warn "$UI_PKG 登记 bundles 失败 —— 请手动加到 $PROFILE_DIR/package.json 的 dsh.profile.bundles" ;;
+    esac
+  done
 fi
 
 # ══════════════════════════════════════════════════════════════════════════

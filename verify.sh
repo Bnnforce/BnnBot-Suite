@@ -122,6 +122,45 @@ else
   vno "profile node_modules 不存在"
 fi
 
+# ── ②e UI 插件（2026-12-07 新增）────────────────────────────
+# 为什么单独查：这两个插件以前 install.sh **完全没装过**，
+# 而「装没装」不能看目录在不在 —— 必须 (a) 包能 import，
+# (b) 在 dsh.profile.bundles 里登记过。只 add 不登记 = 装了不加载且不报错。
+check_ui_plugin() {
+  local pkg="$1" label="$2"
+  local dir="$PROFILE_DIR/node_modules/$pkg"
+
+  if [ ! -d "$dir" ]; then
+    vwarn "$label 未安装（可选；想在设置页看到就得装）"
+    return
+  fi
+
+  # (a) 包能不能 import
+  local out
+  out="$( cd "$PROFILE_DIR" && node --input-type=module -e "
+    try { const m = await import('$pkg'); console.log('OK|' + (m.name || '?')); }
+    catch (e) { console.log('ERR|' + String(e.message).slice(0,100)); }
+  " 2>&1 )"
+  case "$out" in
+    OK\|*) vok "$label 可导入（${out##*|}）" ;;
+    *)      vno "$label 导入失败：$(echo "$out" | head -1)"; return ;;
+  esac
+
+  # (b) 是否登记进 bundles（不登记就完全不加载）
+  if node -e "
+    const fs=require('fs');
+    const j=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));
+    process.exit((j.dsh?.profile?.bundles||[]).includes(process.argv[2]) ? 0 : 1);
+  " "$PROFILE_DIR/package.json" "$pkg" 2>/dev/null; then
+    vok "$label 已登记 profile bundles"
+  else
+    vno "$label 没登记进 dsh.profile.bundles —— 装了也不会加载（且不报错）"
+  fi
+}
+
+check_ui_plugin dsh-bnntasks-ui "任务中心面板"
+check_ui_plugin dsh-bnnstatus-ui "状态中心"
+
 # ── ③ 扩展包 ──────────────────────────────────────────────
 sec "③ 扩展包"
 EXT="$BNN_DATA_ROOT/extension-packs/bnn-custom"
