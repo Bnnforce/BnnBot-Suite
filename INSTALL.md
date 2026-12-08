@@ -982,7 +982,7 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | pnpm | `10.12.1`（要求 ≥ 9） |
 | `@zaofan/dsh-qqbot` | `1.13.48` |
 | `dsh-bnnbotbox` | `3.18.1` |
-| `dsh-qqbot-bnn-custom` | `2.13.0` |
+| `dsh-qqbot-bnn-custom` | `2.15.0` |
 | `dsh-bnnrealme` | `0.9.0` |
 | `dsh-bnntasks-ui` | `1.1.0` |
 | `dsh-bnnstatus-ui` | `1.1.1` |
