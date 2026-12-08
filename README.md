@@ -93,12 +93,12 @@ BnnBot 不是一个包，是**三个仓库**配合跑起来的：
 把下面这行丢给 DSH（或其他能跑命令的 AI）：
 
 ```
-下载并读完 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/INSTALL.md ，按它把 BnnBot 装好。装之前先问我要 QQ 机器人的 AppID 和 AppSecret；装完跑 verify.sh 验收，然后告诉我哪些验证过、哪些需要我自己做。
+下载并读完 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/INSTALL.md ，按它把 BnnBot 装好。装之前先问我要 QQ 机器人的 AppID 和 AppSecret；装完跑 verify.sh 验收，然后告诉我哪些验证过、哪些需要我自己做。
 ```
 
-> 📌 **为什么用 `releases/download/v3.2.0/` 而不是 raw 链接**：
+> 📌 **为什么用 `releases/download/v3.3.0/` 而不是 raw 链接**：
 > 本机实测 `raw.githubusercontent.com` 和 `cdn.jsdelivr.net` 会连接重置（HTTP 000），
-> 而 `releases/download/v3.2.0/` 连测 3 次全部 200。国内网络优先用这个。
+> 而 `releases/download/v3.3.0/` 连测 3 次全部 200。国内网络优先用这个。
 
 | 文件 | 用途 |
 |---|---|
@@ -182,11 +182,11 @@ bash verify.sh --workspace /sdcard/DSH
 | **pnpm** | `>= 9` | 必须（npm 装 link 依赖会出问题） |
 | `@zaofan/dsh-qqbot` | **`1.13.48`（钉死）** | ⚠️ 必须精确版本。上游只给下限没上限；1.13.25 起我们的修复已进上游，不再需要补丁 |
 | 上游修复校验 | **6 项**（查功能代码） | install.sh / verify.sh 校验它们没被上游回退 |
-| `dsh-bnnbotbox` | `3.18.0` | 含设置面板 5 处修复 + L1 总开关 |
-| `dsh-qqbot-bnn-custom` | `2.12.0` | 含日记/编年史落盘修复 + 收流剔除思考块 + B站卡片降级 |
-| `dsh-bnnrealme`（可选） | `0.8.0` | 自治调度器，默认不装 |
-| `dsh-bnntasks-ui`（可选） | `1.0.0` | **任务中心管理面板**。可视化调三层开关，独立插件不受业务开关影响 |
-| `dsh-bnnstatus-ui`（可选） | `1.1.0` | **状态中心**。跨插件观测面板 + 维护中心，只读，不碰业务数据 |
+| `dsh-bnnbotbox` | `3.18.1` | 含设置面板 5 处修复 + L1 总开关 |
+| `dsh-qqbot-bnn-custom` | `2.13.0` | 含日记/编年史落盘修复 + 收流剔除思考块 + B站卡片降级 |
+| `dsh-bnnrealme`（可选） | `0.9.0` | 自治调度器，默认不装 |
+| `dsh-bnntasks-ui`（可选） | `1.1.0` | **任务中心管理面板**。可视化调三层开关，独立插件不受业务开关影响 |
+| `dsh-bnnstatus-ui`（可选） | `1.1.1` | **状态中心**。跨插件观测面板 + 维护中心，只读，不碰业务数据 |
 | `silk-wasm`（可选） | `3.7.1` | 只有发语音条要用 |
 
 ---

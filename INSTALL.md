@@ -20,14 +20,14 @@
 安装手册：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/INSTALL.md
 ```
 
 同一个目录下还有两个可执行脚本：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/install.sh
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.2.0/verify.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
 ```
 
 ⚠️ **别用 `raw.githubusercontent.com`。** 本机实测这个域名会连接重置（HTTP 000），
@@ -981,11 +981,11 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | Node.js | `24.18.0`（要求 ≥ 24.9.0） |
 | pnpm | `10.12.1`（要求 ≥ 9） |
 | `@zaofan/dsh-qqbot` | `1.13.48` |
-| `dsh-bnnbotbox` | `3.18.0` |
-| `dsh-qqbot-bnn-custom` | `2.12.0` |
-| `dsh-bnnrealme` | `0.8.0` |
-| `dsh-bnntasks-ui` | `1.0.0` |
-| `dsh-bnnstatus-ui` | `1.1.0` |
+| `dsh-bnnbotbox` | `3.18.1` |
+| `dsh-qqbot-bnn-custom` | `2.13.0` |
+| `dsh-bnnrealme` | `0.9.0` |
+| `dsh-bnntasks-ui` | `1.1.0` |
+| `dsh-bnnstatus-ui` | `1.1.1` |
 
 ---
 

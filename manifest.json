@@ -1,8 +1,8 @@
 {
   "suite": "BnnBot-Suite",
   "title": "BnnBot 套组",
-  "version": "3.2.0",
-  "updated": "2026-12-07",
+  "version": "3.3.0",
+  "updated": "2026-12-08",
   "description": "QQ 机器人「人格 + 记忆 + 玩法」的部署总入口",
   "license": "MIT",
   "entrypoints": {
@@ -71,7 +71,7 @@
       "recommended": true,
       "repo": "https://github.com/Bnnforce/dsh-bnnbotbox",
       "license": "MIT",
-      "verified": "3.18.0",
+      "verified": "3.18.1",
       "install": {
         "kind": "link",
         "cmd": "pnpm add \"link:{SRC_DIR}/dsh-bnnbotbox\""
@@ -94,7 +94,7 @@
           "note": "该行由插件自带 bundle patch 自动插入；这里只覆盖 config，绝不能写成 insert"
         }
       ],
-      "version": "3.18.0"
+      "version": "3.18.1"
     },
     {
       "id": "bnn-custom",
@@ -102,7 +102,7 @@
       "required": false,
       "repo": "https://github.com/Bnnforce/dsh-qqbot-bnn-custom",
       "license": "MIT",
-      "verified": "2.12.0",
+      "verified": "2.13.0",
       "install": {
         "kind": "copy",
         "to": "{DATA_ROOT}/extension-packs/bnn-custom"
@@ -111,7 +111,7 @@
       "optionalDeps": {
         "silk-wasm": "^3.7.1"
       },
-      "version": "2.12.0"
+      "version": "2.13.0"
     },
     {
       "id": "memewiki",
@@ -133,7 +133,7 @@
       "defaultInstall": false,
       "repo": "https://github.com/Bnnforce/dsh-bnnrealme",
       "license": "MIT",
-      "verified": "0.8.0",
+      "verified": "0.9.0",
       "install": {
         "kind": "link",
         "cmd": "pnpm add \"link:{SRC_DIR}/dsh-bnnrealme\"",
@@ -193,7 +193,7 @@
       "independence": "核心功能（自我系统、群聊理解）在 bnnbotbox 和 bnn-custom 里，不装 bnnrealme 完全不影响",
       "doc": "INSTALL.md 附录 E",
       "note": "0.3.2 起带完整 UI：设置 → BnnBot 自治调度器",
-      "version": "0.8.0"
+      "version": "0.9.0"
     },
     {
       "id": "bnntasks-ui",
@@ -202,8 +202,8 @@
       "recommended": true,
       "repo": "https://github.com/Bnnforce/dsh-bnntasks-ui",
       "license": "MIT",
-      "version": "1.0.0",
-      "verified": "1.0.0",
+      "version": "1.1.0",
+      "verified": "1.1.0",
       "note": "任务中心的可视化管理面板。独立插件，不受任何业务开关影响。"
     },
     {
@@ -213,8 +213,8 @@
       "recommended": true,
       "repo": "https://github.com/Bnnforce/dsh-bnnstatus-ui",
       "license": "MIT",
-      "version": "1.1.0",
-      "verified": "1.1.0",
+      "version": "1.1.1",
+      "verified": "1.1.1",
       "note": "跨插件汇总任务状态、钩子健康、诊断日志；只读观测面板 + 受限维护中心，不碰业务数据。"
     }
   ],

@@ -6,6 +6,51 @@
 
 ---
 
+## [3.3.0] - 2026-12-08
+
+### ⚠️ 先修一件事故：v3.2.0 的 release **没有附件**
+
+v3.1.0 及其之前每个 release 都带 8 个附件，供文档里的下载直链使用：
+
+```
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
+```
+
+v3.2.0 是走 API 建的，**附件一个都没传** ⇒ 上面那三条全部 404，
+而 README/INSTALL 里的链接已经指向 v3.2.0 —— 等于新人照着文档装必然卡在第一步。
+
+本版已补齐，并且 v3.2.0 也回填了同样的 8 个附件（旧链接不再断）。
+
+### 组件版本
+
+| 组件 | 3.2.0 | **3.3.0** |
+|---|---|---|
+| `@zaofan/dsh-qqbot` | 1.13.48 | **1.13.48**（不变） |
+| `dsh-bnnbotbox` | 3.18.1 | **3.18.1**（不变） |
+| `dsh-qqbot-bnn-custom` | 2.12.0 | **2.13.0** |
+| `dsh-bnnrealme` | 0.9.0 | **0.9.0**（不变） |
+| `dsh-bnntasks-ui` | 1.1.0 | **1.1.0**（不变） |
+| `dsh-bnnstatus-ui` | 1.1.0 | **1.1.1** |
+
+### 本次各组件改了什么
+
+| 组件 | 版本 | 内容 |
+|---|---|---|
+| `dsh-qqbot-bnn-custom` | 2.12.1 | 三个自主任务永远拿不到 LLM（`kernel?.get?.('llm')` 恒 undefined）→ 改用 `svcOf()` |
+| `dsh-qqbot-bnn-custom` | 2.12.2 | **幽灵群唤醒导致侧栏不断新建会话** —— 建会话前校验群真实存在 |
+| `dsh-qqbot-bnn-custom` | 2.13.0 | **新增群白名单 `onlyGroups`** —— 可指定只逛哪些群，默认仍自动 |
+| `dsh-bnnstatus-ui` | 1.1.1 | 1.1.0 的路径推导改错了（从 DSH_HOME 猜同级）导致全盘空白 → 改读 `qqbotDataRoot` 反推 |
+
+### 版本对照补全
+
+上一版 3.2.0 的组件表把 `dsh-bnnrealme` 写成 0.8.0、`dsh-bnntasks-ui` 写成 1.0.0，
+但两个仓库其实都已发出 0.9.0 / 1.1.0（路径推导修复、任务执行历史可视化）。
+本版已对齐 —— **组件版本号以各组件的 release 为准**。
+
+---
+
 ## [3.2.0] - 2026-12-07
 
 ### 组件版本
