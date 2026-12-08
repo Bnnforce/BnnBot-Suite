@@ -49,6 +49,41 @@ v3.2.0 是走 API 建的，**附件一个都没传** ⇒ 上面那三条全部 4
 但两个仓库其实都已发出 0.9.0 / 1.1.0（路径推导修复、任务执行历史可视化）。
 本版已对齐 —— **组件版本号以各组件的 release 为准**。
 
+### 新增 — `scripts/release.mjs`：把发布流程固化
+
+**为什么要有它**：v3.2.0 那次漏传附件不是运气差，是**流程没有约束**。
+人手动传会漏，写一次性小脚本也会漏。
+
+**两道防线**：
+
+1. **发布前**：`REQUIRED_ASSETS` 清单里缺任何一个 → **直接拒绝发布**（退出码 1）
+2. **发布后**：重新拉一次 release，核对附件数量，少一个就报「这个 release 现在是残的」
+
+**用法**：
+
+```bash
+node scripts/release.mjs --dry-run              # 只看会做什么
+node scripts/release.mjs --body notes.md        # 建 release + 传 8 个附件
+node scripts/release.mjs --assets-only --overwrite   # release 已存在，只重传附件
+```
+
+**同时检查的三件事**：
+
+| 检查 | 不一致时 |
+|---|---|
+| 8 个必备附件是否齐全 | **中止**（退出码 1） |
+| 文档版本号是否 = manifest | 警告，提示跑 `sync-version.mjs` |
+| 工作区是否干净 | 警告（附件取磁盘内容，可能与 HEAD 不一致） |
+
+**踩到并修掉的两个坑**（写在脚本注释里，防止后人重犯）：
+
+- Android 上 `process.execPath` = `linker64`，**不是 node** —— 拿它 spawn `.mjs` 会报 `bad ELF magic`
+- `let TOKEN` 写在文件末尾会被 **TDZ** 挡住（因为 `main()` 在上面先执行了）
+
+### docs / README 补发布流程
+
+新增「发布怎么做」一段，明确：**不要用 GitHub 网页手工传附件，走脚本。**
+
 ---
 
 ## [3.2.0] - 2026-12-07

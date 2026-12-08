@@ -211,6 +211,33 @@ bash verify.sh --workspace /sdcard/DSH
 ---
 
 
+## 发布怎么做（维护者）
+
+**不要用 GitHub 网页手工建 release、手工传附件。** 已固化成脚本：
+
+```bash
+# 1. 改版本（manifest.json 是唯一真相，其余由脚本同步）
+node scripts/sync-version.mjs --set 3.4.0
+
+# 2. 预览会做什么
+node scripts/release.mjs --dry-run
+
+# 3. 真发布（建 release + 传 8 个必备附件）
+node scripts/release.mjs --body 发布说明.md
+
+# 4. 只补/重传附件（release 已存在时）
+node scripts/release.mjs --assets-only --overwrite
+```
+
+**为什么必须用脚本**：v3.2.0 就是手工走 API 建的，**附件一个都没传**，
+而 README / INSTALL 里的下载直链已指向它 ⇒ 三个链接全 404 ⇒
+照文档装的人必然卡在第一步。
+
+脚本有两道防线：
+
+1. **发之前**：8 个必备附件缺一个 → 直接拒绝发布
+2. **发之后**：重新拉一次 release 核对附件数，少一个就报「残的」
+
 ## 开发文档
 
 | 文档 | 讲什么 |
