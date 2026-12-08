@@ -20,14 +20,14 @@
 安装手册：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/INSTALL.md
 ```
 
 同一个目录下还有两个可执行脚本：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/install.sh
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/verify.sh
 ```
 
 ⚠️ **别用 `raw.githubusercontent.com`。** 本机实测这个域名会连接重置（HTTP 000），

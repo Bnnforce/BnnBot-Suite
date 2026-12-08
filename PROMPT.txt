@@ -1,20 +1,20 @@
 # BnnBot 套组 · Agent 安装提示词
 
 > **给 AI 代理用的。** 人类请读 README.md。
-> 版本：**v3.3.0**（2026-12-05）· 对应组件版本见下表，**必须精确安装**，不要用 ^ 或 latest。
+> 版本：**v3.4.0**（2026-12-05）· 对应组件版本见下表，**必须精确安装**，不要用 ^ 或 latest。
 
 ---
 
 ## 一、复制这段给 AI（长版，推荐）
 
 ```
-把下面这件事做完：在这台机器上安装 BnnBot 套组 v3.3.0，装完自验收。
+把下面这件事做完：在这台机器上安装 BnnBot 套组 v3.4.0，装完自验收。
 
 【内容来源】
 安装手册：
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/INSTALL.md
 代理手册：
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/AGENT.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/AGENT.md
 
 先读 AGENT.md（它是写给你的），再按它执行。INSTALL.md 是给人看的细节，需要时查。
 
@@ -36,7 +36,7 @@ https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/AGENT.md
   4. 要不要装 dsh-bnnrealme（自治调度器，需要 root、会重启应用，默认不装）
 
 【装完必须验收，不许说"应该好了"】
-  bash <releases>/v3.3.0/verify.sh --profile <PROFILE>
+  bash <releases>/v3.4.0/verify.sh --profile <PROFILE>
   把结果逐条报告：通过的、失败的、需要人类手动确认的。
 
 【卡住就停】
@@ -48,8 +48,8 @@ https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/AGENT.md
 ## 二、简版（人类只需要一句话时）
 
 ```
-按 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/AGENT.md
-安装 BnnBot 套组 v3.3.0。所有组件用精确版本（qqbot 1.13.48 / box 3.18.1 /
+按 https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/AGENT.md
+安装 BnnBot 套组 v3.4.0。所有组件用精确版本（qqbot 1.13.48 / box 3.18.1 /
 custom 2.13.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结果。
 ```
 
@@ -74,7 +74,7 @@ custom 2.13.0），AppID 和 AppSecret 问我要。装完跑 verify.sh 报告结
 
 ```
 不要装任何东西。跑：
-bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh --profile <PROFILE>
+bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/verify.sh --profile <PROFILE>
 对照 AGENT.md 的验收标准逐项报告，指出哪里不符。不许修改任何文件。
 ```
 
@@ -82,8 +82,8 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
 
 ```
 网络拉不到 GitHub releases 时：
-1. 先试 releases/download/v3.3.0/AGENT.md
-2. 失败再试 /raw/v3.3.0/AGENT.md（会 302）
+1. 先试 releases/download/v3.4.0/AGENT.md
+2. 失败再试 /raw/v3.4.0/AGENT.md（会 302）
 3. 都不行就让人把 AGENT.md 内容贴给你
 不要用 raw.githubusercontent.com 和 cdn.jsdelivr.net —— 国内网络常被重置。
 ```
@@ -94,16 +94,16 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
 
 | 链接形式 | 稳定性 | 说明 |
 |---|---|---|
-| `releases/download/v3.3.0/AGENT.md` | **首选** | 固定版本，内容与附件一致，实测 3/3 通 |
-| `/raw/v3.3.0/AGENT.md` | 次选 | 会 302 到 raw 域名，可能被重置 |
-| `/raw/v3.3.0/AGENT.md` | **别用** | main 在变，读到的手册可能和你要装的版本对不上 |
+| `releases/download/v3.4.0/AGENT.md` | **首选** | 固定版本，内容与附件一致，实测 3/3 通 |
+| `/raw/v3.4.0/AGENT.md` | 次选 | 会 302 到 raw 域名，可能被重置 |
+| `/raw/v3.4.0/AGENT.md` | **别用** | main 在变，读到的手册可能和你要装的版本对不上 |
 | `raw.githubusercontent.com` | **别用** | 国内实测连接重置 |
 
-**核心原则**：**手册版本必须与要安装的版本一致。** 用 main 分支的手册去装 v3.3.0，会踩「文档比代码新」的坑。
+**核心原则**：**手册版本必须与要安装的版本一致。** 用 main 分支的手册去装 v3.4.0，会踩「文档比代码新」的坑。
 
 ---
 
-## 五、组件版本对照（v3.3.0）
+## 五、组件版本对照（v3.4.0）
 
 | 组件 | 版本 | 安装方式 | 必需 |
 |---|---|---|---|
@@ -121,7 +121,7 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
 
 ## 六、本次版本变化（相对 v2.8.0）
 
-| 组件 | v2.8.0 -> v3.3.0 |
+| 组件 | v2.8.0 -> v3.4.0 |
 |---|---|
 | `@zaofan/dsh-qqbot` | 1.13.45 -> **1.13.48** |
 | `dsh-bnnbotbox` | 3.12.0 -> **3.18.1**（设置面板修复 + L1 总开关 + 路径管理器 + 小店下线清理） |
@@ -140,10 +140,10 @@ bash https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
 
 ```
 首选（实测 3/3 成功）：
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/AGENT.md
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/INSTALL.md
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/install.sh
-  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.3.0/verify.sh
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/AGENT.md
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/INSTALL.md
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/install.sh
+  https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/verify.sh
 
 不推荐：
   https://raw.githubusercontent.com/...   本机实测 HTTP 000（连接重置）
