@@ -133,9 +133,9 @@ add_bundle() {
   ' "$PROFILE_DIR/package.json" "$pkg"
 }
 
-# 钉死的上游版本（2026-12-05 升到 1.13.47）。
+# 钉死的上游版本（2026-12-09 升到 1.13.50 —— 适配 env.isOwner 真值与 caps.runDetached 契约）。
 # 上游只给下限不给上限，浮动安装会踩不兼容 —— 见 AGENT.md §0。
-PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.48}"
+PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.50}"
 LATEST_PLUGIN="${BNN_LATEST_PLUGIN:-0}"
 
 YES=0

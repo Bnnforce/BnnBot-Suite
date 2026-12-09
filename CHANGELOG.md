@@ -6,6 +6,62 @@
 
 ---
 
+## [3.5.0] - 2026-12-09
+
+### 组件版本
+
+| 组件 | 3.4.0 | **3.5.0** |
+|---|---|---|
+| `@zaofan/dsh-qqbot` | 1.13.48 | **1.13.50** |
+| `dsh-bnnbotbox` | 3.18.1 | **3.22.0** |
+| `dsh-qqbot-bnn-custom` | 2.15.0 | **2.23.0** |
+| `dsh-bnnrealme` | 0.9.0 | **0.9.1** |
+| `dsh-bnntasks-ui` | 1.1.0 | **1.1.0**（不变） |
+| `dsh-bnnstatus-ui` | 1.1.1 | **1.1.1**（不变） |
+
+### 一句话：把通道插件推到上游 1.13.50，并把扩展包适配齐
+
+上游 1.13.49 / 1.13.50 有两处**会静默影响扩展**的变更，本版一并适配。
+
+#### ① 主人身份不再是「恒 false」（1.13.49）
+
+上游原文：「`env.user.isOwner` / `env.owners` / `env.qq.owners` 会**真的生效**了。
+依赖过'恒 false'的扩展要跟着改。」且回合外调用改 fail-closed。
+
+`dsh-qqbot-bnn-custom` 的 `tools/lib/owner.mjs` 与 `self_restart.mjs` 判据改为
+**上游布尔值优先**，false 时不硬否决（否则 1.13.48 上会把主人锁在门外）。
+
+#### ② 官方 `caps.runDetached` 契约（1.13.50）
+
+上游只立契约、未接真实现（返回 `unsupported`）。扩展包改成
+**先探官方 → 不支持则回落自实现**，将来上游接上就自动切换。
+
+#### ③ 示例扩展「一键同步」会覆盖自研目录
+
+1.13.50 新增 `applyExampleOverrides()`，会往 `.qqbot-extensions/{tools,commands,hooks,inbound,outbound,botplay}/`
+覆写官方示例 —— 那正是自研扩展所在目录。
+`qqbot-preflight.mjs` 新增第 ⑦ 项检查：同步已启用且有项落在这些目录 → **直接报错**。
+
+### 版本骨牌：这次终于推到文档层
+
+上一版发现「组件版本号以各组件的 release 为准」但只对齐了 manifest。
+本版把 `install.sh` / `verify.sh` / 五份文档的钉版**全部推到 1.13.50**，
+并修掉两处长期不一致：
+
+- `verify.sh` 的表内默认值一直是 **1.13.47**，而 `install.sh` 是 1.13.48 —— 两条命令校验不同版本；
+- `checklist.md` 2.1 项写死 == 1.13.47，照做必然「不通过」。
+
+现在 `install.sh` 与 `verify.sh` 同为 `1.13.50`，五份文档由 `scripts/sync-version.mjs` 推平。
+
+### 验证
+
+- `install.sh` / `verify.sh`：`bash -n` 语法通过
+- 上游 6 项修复校验在 1.13.50 上**全部在位**（clickerId/triggererId、safeReply、faceType、replyTarget、FORK_TIMEOUT、web_search+web_fetch）
+- `node scripts/sync-version.mjs --check`：所有文档下载链接都是 v3.5.0
+- 全量回归：**12/12 全绿**（含 preflight 0 错误）
+
+---
+
 ## [3.4.0] - 2026-12-08
 
 ### 组件版本

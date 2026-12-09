@@ -27,7 +27,7 @@
 
 | # | 项目 | 怎么验证 | ✔ |
 |---|---|---|---|
-| 2.1 | 通道 `@zaofan/dsh-qqbot` 已装 | `node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"` 必须 == 1.13.47 | ☐ |
+| 2.1 | 通道 `@zaofan/dsh-qqbot` 已装 | `node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"` 必须 == 1.13.50 | ☐ |
 | 2.2 | `dsh-bnnbotbox` 已 clone | `ls $HOME/bnnbot-src/dsh-bnnbotbox/package.json` | ☐ |
 | 2.3 | 插件依赖已装 | `ls $HOME/bnnbot-src/dsh-bnnbotbox/node_modules` 非空 | ☐ |
 | 2.4 | 插件挂进 profile | `require('{PROFILE_DIR}/package.json').dependencies['dsh-bnnbotbox']` 存在 | ☐ |

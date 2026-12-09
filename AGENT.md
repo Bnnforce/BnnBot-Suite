@@ -6,7 +6,7 @@
 > 你的任务：**把 BnnBot 套组装到这台机器上并验证可用。**
 > 按步骤执行，每步都有通过判据。**判据不过不要往下走。**
 
-**套组版本：v3.4.0（2026-12-05）**
+**套组版本：v3.5.0（2026-12-09）**
 
 ---
 
@@ -16,17 +16,17 @@
 
 | 组件 | 精确版本 | 安装命令 |
 |---|---|---|
-| `@zaofan/dsh-qqbot` | **1.13.48** | `pnpm add @zaofan/dsh-qqbot@1.13.48 --save-exact` |
-| `dsh-bnnbotbox` | **3.18.1** | 本地包 link（见 §4） |
-| `dsh-bnnrealme` | **0.9.0** | 本地包 link（见 §4，可选） |
+| `@zaofan/dsh-qqbot` | **1.13.50** | `pnpm add @zaofan/dsh-qqbot@1.13.50 --save-exact` |
+| `dsh-bnnbotbox` | **3.22.0** | 本地包 link（见 §4） |
+| `dsh-bnnrealme` | **0.9.1** | 本地包 link（见 §4，可选） |
 | `dsh-bnntasks-ui` | **1.1.0** | 本地包 link（见 §4，可选，任务中心面板） |
 | `dsh-bnnstatus-ui` | **1.1.1** | 本地包 link（见 §4，可选，状态中心） |
-| `bnn-custom` | **2.13.0** | 扩展包，目录名必须 `bnn-custom`（见 §5） |
+| `bnn-custom` | **2.23.0** | 扩展包，目录名必须 `bnn-custom`（见 §5） |
 
 **禁止**：
 
 - `pnpm add @zaofan/dsh-qqbot`（不带版本）→ 装到 latest，可能不兼容
-- `^1.13.48` / `~1.13.48` / `*` / `latest` 任何浮动写法
+- `^1.13.50` / `~1.13.50` / `*` / `latest` 任何浮动写法
 - 自作主张升级其中任何一个
 
 **装完必须核对**：
@@ -34,7 +34,7 @@
 ```bash
 node -e "console.log(require(process.argv[1]+'/package.json').version)" \
   "$DSH_PROFILE_DIR/node_modules/@zaofan/dsh-qqbot"
-# 输出必须是 1.13.48，不是其它数字
+# 输出必须是 1.13.50，不是其它数字
 ```
 
 ---
@@ -117,7 +117,7 @@ pnpm add @zaofan/dsh-qqbot
 node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/package.json').version)"
 ```
 
-输出必须**恰好是** `1.13.48`（不是 ≥ 某个版本 —— 浮动会踩不兼容）。
+输出必须**恰好是** `1.13.50`（不是 ≥ 某个版本 —— 浮动会踩不兼容）。
 
 ---
 

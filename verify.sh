@@ -15,7 +15,7 @@ set -uo pipefail
 # ★ 2026-12-05 补：这个变量在 §③ 里被引用，但原来**从未定义** ——
 #   于是那句话永远输出「先核对版本是否 」后面是空白。
 #   现在与 install.sh 的 PINNED_QQBOT_VERSION 保持同一来源。
-PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.47}"
+PINNED_QQBOT_VERSION="${QQBOT_PLUGIN_VERSION:-1.13.50}"
 
 # 脚本自身所在目录（Bash 3.2+；用于找 patches/ 和 manifest.json）
 _SCRIPT_HOME="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo '.')"

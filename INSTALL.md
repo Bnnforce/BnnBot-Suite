@@ -20,14 +20,14 @@
 安装手册：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/INSTALL.md
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.5.0/INSTALL.md
 ```
 
 同一个目录下还有两个可执行脚本：
 
 ```
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/install.sh
-https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.4.0/verify.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.5.0/install.sh
+https://github.com/Bnnforce/BnnBot-Suite/releases/download/v3.5.0/verify.sh
 ```
 
 ⚠️ **别用 `raw.githubusercontent.com`。** 本机实测这个域名会连接重置（HTTP 000），
@@ -312,11 +312,11 @@ cd "{PROFILE_DIR}"
 **再装通道插件：**
 
 ```bash
-pnpm add @zaofan/dsh-qqbot@1.13.48
+pnpm add @zaofan/dsh-qqbot@1.13.50
 ```
 
 这条会从 npm 下载 QQ 通道插件，装进当前 profile 的 `node_modules`。
-`@1.13.48` 就是钉死的版本号，后面不要加 `^`，也不要图省事写成 `latest`。
+`@1.13.50` 就是钉死的版本号，后面不要加 `^`，也不要图省事写成 `latest`。
 
 > ⚠️ **必须钉版本，不要装最新版。**
 >
@@ -328,7 +328,7 @@ pnpm add @zaofan/dsh-qqbot@1.13.48
 > | 改了本套组打过补丁的 4 个 dist 文件 | 补丁冲突，相关功能**静默失效** |
 > | `outboundLastCtxFallback` 默认改为 `false`（拒发） | 扩展包 `outbound/60-split-bubbles` 里不传 target 的 `ctx.send()` **全部失败** ⇒ 多段回复只有第一段能发出去 |
 >
-> **为什么不写成 `^1.13.48`**：`^` 允许自动升到更高的小版本，
+> **为什么不写成 `^1.13.50`**：`^` 允许自动升到更高的小版本，
 > 而上面两个坑（契约变化、默认值变化）都是随小版本悄悄进来的。
 >
 > 想用最新版：风险自己扛，装完必须看 `verify.sh` 的 `compat` 结果。
@@ -340,13 +340,13 @@ node -e "console.log(require('{PROFILE_DIR}/node_modules/@zaofan/dsh-qqbot/packa
 ```
 
 这条直接读装好的那个包里的 `package.json`，把版本号打出来。
-**必须完全等于 `1.13.48`**，差一个补丁号都不算过。
+**必须完全等于 `1.13.50`**，差一个补丁号都不算过。
 
 **如果装成了别的版本**（pnpm 按老范围给你解了）：
 
 ```bash
 cd "{PROFILE_DIR}"
-pnpm add @zaofan/dsh-qqbot@1.13.48 --save-exact
+pnpm add @zaofan/dsh-qqbot@1.13.50 --save-exact
 ```
 
 `--save-exact` 会把这个精确版本写进 `package.json`，
@@ -980,10 +980,10 @@ cat "{DATA_ROOT}/.qqbot-extensions/data/workspace-dirs.json"
 | DSH | `0.2.2-rc.3` |
 | Node.js | `24.18.0`（要求 ≥ 24.9.0） |
 | pnpm | `10.12.1`（要求 ≥ 9） |
-| `@zaofan/dsh-qqbot` | `1.13.48` |
-| `dsh-bnnbotbox` | `3.18.1` |
-| `dsh-qqbot-bnn-custom` | `2.15.0` |
-| `dsh-bnnrealme` | `0.9.0` |
+| `@zaofan/dsh-qqbot` | `1.13.50` |
+| `dsh-bnnbotbox` | `3.22.0` |
+| `dsh-qqbot-bnn-custom` | `2.23.0` |
+| `dsh-bnnrealme` | `0.9.1` |
 | `dsh-bnntasks-ui` | `1.1.0` |
 | `dsh-bnnstatus-ui` | `1.1.1` |
 
